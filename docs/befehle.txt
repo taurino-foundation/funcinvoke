@@ -1,0 +1,20 @@
+Entwicklungsbefehle
+Aufgabe	Befehl
+Projekt synchronisieren: uv sync
+Abhängigkeiten aktualisieren: uv lock --upgrade
+Linting: uv run ruff check .
+Linting mit Autokorrektur: uv run ruff check . --fix
+Formatierung: uv run ruff format .
+Typprüfung: uv run pyright
+Tests: uv run pytest
+Testabdeckung: uv run pytest --cov
+HTML-Coverage-Report: uv run pytest --cov --cov-report=html
+Paket bauen: uv build
+
+
+
+uv run --python 3.10 pytest
+uv run --python 3.11 pytest
+uv run --python 3.12 pytest
+uv run --python 3.13 pytest
+uv run --python 3.14 pytest

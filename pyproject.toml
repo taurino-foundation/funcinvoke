@@ -34,6 +34,9 @@ dependencies = [
     "pydantic-core>=2,<3",
     "msgpack>=1.1.2,<2",
     "typing-extensions>=4.14.1,<5",
+    "anyio>=4.16.0,<6",
+    # Backport of BaseExceptionGroup for Python 3.10.
+    "exceptiongroup>=1.0,<2; python_version < '3.11'",
 ]
 
 # Development tools are not installed as runtime dependencies of the library.

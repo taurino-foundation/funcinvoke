@@ -11,7 +11,6 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from pydantic.types import JsonValue
 
 from funcinvoke.command_registry import (
-    CommandEnvelope,
     CommandErrorCode,
     CommandRegistry,
     InvokeRequest,
@@ -103,55 +102,6 @@ class TestInvokeRequest(unittest.TestCase):
             with self.assertRaises(ValidationError):
                 InvokeRequest(cmd="ping", callback=0, error=1, payload={"value": value})
 
-
-class TestCommandEnvelope(unittest.TestCase):
-    def test_nested_request_is_validated(self) -> None:
-        envelope = CommandEnvelope.model_validate(
-            {
-                "cmd": "ping",
-                "window_label": "main",
-                "webview_label": "webview",
-                "request": {"cmd": "ping", "callback": 0, "error": 1},
-            }
-        )
-        self.assertIsInstance(envelope.request, InvokeRequest)
-        self.assertEqual(envelope.window_label, "main")
-        self.assertEqual(envelope.request.cmd, "ping")
-
-    def test_empty_labels_are_rejected(self) -> None:
-        for name in ("window_label", "webview_label"):
-            with self.subTest(field=name), self.assertRaises(ValidationError):
-                data: dict[str, Any] = {
-                    "cmd": "ping",
-                    "window_label": "main",
-                    "webview_label": "view",
-                    "request": {"cmd": "ping", "callback": 0, "error": 1},
-                }
-                data[name] = ""
-                CommandEnvelope.model_validate(data)
-
-    def test_extra_envelope_fields_are_rejected(self) -> None:
-        with self.assertRaises(ValidationError):
-            CommandEnvelope.model_validate(
-                {
-                    "cmd": "ping",
-                    "window_label": "main",
-                    "webview_label": "view",
-                    "request": {"cmd": "ping", "callback": 0, "error": 1},
-                    "extra": "invalid",
-                }
-            )
-
-    def test_invalid_nested_request_is_rejected(self) -> None:
-        with self.assertRaises(ValidationError):
-            CommandEnvelope.model_validate(
-                {
-                    "cmd": "ping",
-                    "window_label": "main",
-                    "webview_label": "view",
-                    "request": {"cmd": "ping", "callback": -1, "error": 1},
-                }
-            )
 
 
 class TestCommandPayloadValidation(unittest.IsolatedAsyncioTestCase):

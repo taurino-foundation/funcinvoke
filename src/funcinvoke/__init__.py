@@ -1,5 +1,4 @@
 from .command_registry import (
-    CommandEnvelope,
     CommandErrorCode,
     CommandException,
     CommandRegistry,
@@ -10,7 +9,6 @@ from .command_registry import (
 )
 
 __all__ = [
-    "CommandEnvelope",
     "CommandErrorCode",
     "CommandException",
     "CommandRegistry",

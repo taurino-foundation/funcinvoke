@@ -3,7 +3,9 @@
 Python 3.10–3.14. Runtime dependencies (install separately):
     pydantic>=2.12,<3
     msgpack>=1.1.2,<2
-    typing-extensions>=4.12
+    typing-extensions>=4.14.1,<5
+    anyio>=4.16.0,<6
+    exceptiongroup>=1.0,<2 (Python 3.10 only)
 
 Usage:
     registry = CommandRegistry()  # No automatic context injection.
@@ -45,12 +47,15 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    PrivateAttr,
     ValidationError,
     create_model,
 )
 from pydantic.types import JsonValue
 from pydantic_core import to_jsonable_python
 from typing_extensions import Self, TypeVar
+
+from .background import BackgroundTasks
 
 log = logging.getLogger(__name__)
 T = TypeVar("T")
@@ -83,16 +88,31 @@ class InvokeRequest(BaseModel):
 
 
 class InvokeResponse(BaseModel):
-    """Python -> JS. JS uses original request callback/error IDs.
-
-    data is *exactly* the value passed to JS runCallback(id, data),
-    not an RPC envelope that JavaScript would have to unwrap.
-    """
+    """Transport-neutral command response with optional background tasks."""
 
     model_config = ConfigDict(extra="forbid")
 
     ok: bool
     data: JsonValue
+
+    _background_tasks: BackgroundTasks | None = PrivateAttr(default=None)
+
+    def attach_background(self, tasks: BackgroundTasks) -> None:
+        self._background_tasks = tasks
+
+    async def run_background(self) -> None:
+        tasks = self._background_tasks
+
+        # Detach before execution to prevent accidental double execution.
+        self._background_tasks = None
+
+        if tasks is None:
+            return
+
+        try:
+            await tasks()
+        except Exception:
+            log.exception("Background task execution failed")
 
     def to_bytes(self) -> bytes:
         packed = msgpack.packb(
@@ -104,18 +124,6 @@ class InvokeResponse(BaseModel):
             raise TypeError("MessagePack serialization must return bytes")
 
         return packed
-
-
-class CommandEnvelope(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-        strict=True,
-    )
-
-    cmd: str
-    window_label: str = Field(min_length=1)
-    webview_label: str = Field(min_length=1)
-    request: InvokeRequest
 
 
 class CommandErrorCode(str, Enum):
@@ -345,6 +353,16 @@ class CommandRegistry(Generic[ContextT]):
                 base, *annotations = get_args(hinted)
                 dependency = any(isinstance(meta, Depends) for meta in annotations)
 
+            # Background tasks are scoped to a single command invocation.
+            if base is BackgroundTasks:
+                if parameter.default is not inspect.Parameter.empty:
+                    raise TypeError(
+                        f"Injected parameter '{name}' cannot have a default"
+                    )
+
+                injections[name] = BackgroundTasks
+                continue
+
             is_context = self._context_type is not None and base is self._context_type
             if is_context or dependency:
                 if parameter.default is not inspect.Parameter.empty:
@@ -391,6 +409,8 @@ class CommandRegistry(Generic[ContextT]):
 
         The transport must catch malformed *envelopes* that fail request validation.
         A valid request always yields a response, including handler failures.
+        After sending a successful response, the transport must await
+        response.run_background() or schedule it in a managed task group.
         """
         if not isinstance(request, InvokeRequest):
             request = InvokeRequest.model_validate(request)
@@ -398,6 +418,7 @@ class CommandRegistry(Generic[ContextT]):
         started = time.perf_counter()
         payload: dict[str, Any] = {}
         response: InvokeResponse
+        background_tasks = BackgroundTasks()
 
         try:
             if request.payload is None:
@@ -439,13 +460,18 @@ class CommandRegistry(Generic[ContextT]):
                 bound = {name: getattr(validated, name) for name in command.validator.model_fields}
 
             for name, dep_type in command.injections.items():
-                if dep_type is None:
+                if dep_type is BackgroundTasks:
+                    bound[name] = background_tasks
+
+                elif dep_type is None:
                     if not self._context_bound:
                         raise CommandException(
                             CommandErrorCode.INTERNAL_ERROR,
                             "Command context is not bound",
                         )
+
                     bound[name] = self._context
+
                 else:
                     bound[name] = await self.container.resolve(dep_type)
 
@@ -484,6 +510,9 @@ class CommandRegistry(Generic[ContextT]):
                 )
             except Exception:
                 log.exception("Command after-hook failed")
+
+        if response.ok and background_tasks.tasks:
+            response.attach_background(background_tasks)
 
         return response
 

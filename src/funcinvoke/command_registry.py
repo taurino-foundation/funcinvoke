@@ -56,6 +56,7 @@ from pydantic_core import to_jsonable_python
 from typing_extensions import Self, TypeVar
 
 from .background import BackgroundTasks
+from .datastructures import File, UploadFile
 
 log = logging.getLogger(__name__)
 T = TypeVar("T")
@@ -64,6 +65,7 @@ CommandFn = Callable[..., Any]
 Provider = Callable[[], Any | Awaitable[Any]]
 BeforeHook = Callable[[str, dict[str, Any]], Any]
 AfterHook = Callable[[str, dict[str, Any], dict[str, Any]], Any]
+
 
 UInt32 = Annotated[int, Field(strict=True, ge=0, le=0xFFFF_FFFF)]
 
@@ -133,6 +135,9 @@ class CommandErrorCode(str, Enum):
     DEPENDENCY_ERROR = "DEPENDENCY_ERROR"
     EXECUTION_ERROR = "EXECUTION_ERROR"
     INTERNAL_ERROR = "INTERNAL_ERROR"
+    FILE_REQUIRED = "FILE_REQUIRED"
+    FILE_TOO_LARGE = "FILE_TOO_LARGE"
+    INVALID_FILE = "INVALID_FILE"
 
     def __str__(self) -> str:
         return self.value
@@ -210,10 +215,17 @@ class DependencyContainer:
 
 
 @dataclass(frozen=True, slots=True)
+class FileParameter:
+    as_bytes: bool
+    max_bytes: int
+
+
+@dataclass(frozen=True, slots=True)
 class CompiledCommand:
     func: CommandFn
     validator: type[BaseModel] | None
-    injections: dict[str, type[Any] | None]  # None marks context injection.
+    injections: dict[str, type[Any] | None]
+    file_parameters: dict[str, FileParameter]
 
 
 class CommandRegistry(Generic[ContextT]):
@@ -324,6 +336,19 @@ class CommandRegistry(Generic[ContextT]):
                     list(compiled.validator.model_fields) if compiled.validator is not None else []
                 ),
                 "injected": list(compiled.injections),
+                **(
+                    {
+                        "files": {
+                            name: {
+                                "as_bytes": definition.as_bytes,
+                                "max_bytes": definition.max_bytes,
+                            }
+                            for name, definition in compiled.file_parameters.items()
+                        }
+                    }
+                    if compiled.file_parameters
+                    else {}
+                ),
             }
             for name, compiled in self._handlers.items()
         }
@@ -336,6 +361,7 @@ class CommandRegistry(Generic[ContextT]):
         hints = get_type_hints(func, include_extras=True)
         fields: dict[str, Any] = {}
         injections: dict[str, type[Any] | None] = {}
+        file_parameters: dict[str, FileParameter] = {}
 
         for name, parameter in signature.parameters.items():
             if parameter.kind not in (
@@ -349,9 +375,31 @@ class CommandRegistry(Generic[ContextT]):
             hinted = hints.get(name, Any)
             dependency = False
             base = hinted
+            metadata: list[Any] = []
             if get_origin(hinted) is Annotated:
-                base, *annotations = get_args(hinted)
-                dependency = any(isinstance(meta, Depends) for meta in annotations)
+                base, *metadata = get_args(hinted)
+                dependency = any(isinstance(meta, Depends) for meta in metadata)
+
+            # File parameters are supplied by the transport, not by JSON validation.
+            markers = [meta for meta in metadata if isinstance(meta, File)]
+            if len(markers) > 1:
+                raise TypeError(f"Parameter '{name}' has multiple File declarations")
+
+            marker = markers[0] if markers else None
+            if marker is not None or base is UploadFile:
+                if dependency:
+                    raise TypeError("File parameters cannot use Depends()")
+                if base is not bytes and base is not UploadFile:
+                    raise TypeError("File() requires bytes or UploadFile")
+                if parameter.default is not inspect.Parameter.empty:
+                    raise TypeError(f"File parameter '{name}' cannot have a default")
+
+                options = marker if marker is not None else File()
+                file_parameters[name] = FileParameter(
+                    as_bytes=base is bytes,
+                    max_bytes=options.max_bytes,
+                )
+                continue
 
             # Background tasks are scoped to a single command invocation.
             if base is BackgroundTasks:
@@ -402,15 +450,28 @@ class CommandRegistry(Generic[ContextT]):
             if fields
             else None
         )
-        return CompiledCommand(func, validator, injections)
+        return CompiledCommand(
+            func=func,
+            validator=validator,
+            injections=injections,
+            file_parameters=file_parameters,
+        )
 
-    async def dispatch(self, request: InvokeRequest | Mapping[str, Any]) -> InvokeResponse:
+    async def dispatch(
+        self,
+        request: InvokeRequest | Mapping[str, Any],
+        *,
+        files: Mapping[str, UploadFile] | None = None,
+    ) -> InvokeResponse:
         """Run a JS invoke request and return a transport-neutral outcome.
 
         The transport must catch malformed *envelopes* that fail request validation.
         A valid request always yields a response, including handler failures.
         After sending a successful response, the transport must await
         response.run_background() or schedule it in a managed task group.
+
+        The caller supplies complete, size-checked uploads using Python parameter
+        names and owns their lifetime, including after-dispatch background work.
         """
         if not isinstance(request, InvokeRequest):
             request = InvokeRequest.model_validate(request)
@@ -458,6 +519,53 @@ class CommandRegistry(Generic[ContextT]):
                         exc.errors(include_input=False, include_url=False),
                     ) from exc
                 bound = {name: getattr(validated, name) for name in command.validator.model_fields}
+
+            # Files are separate from the JSON payload and are invocation-scoped.
+            uploaded_files = files if files is not None else {}
+            unexpected_files = set(uploaded_files) - set(command.file_parameters)
+            if unexpected_files:
+                raise CommandException(
+                    CommandErrorCode.INVALID_FILE,
+                    "Unexpected uploaded files",
+                    {"files": sorted(unexpected_files)},
+                )
+
+            for name, definition in command.file_parameters.items():
+                upload = uploaded_files.get(name)
+                if upload is None:
+                    raise CommandException(
+                        CommandErrorCode.FILE_REQUIRED,
+                        f"File '{name}' is required",
+                    )
+                if not isinstance(upload, UploadFile) or upload.closed:
+                    raise CommandException(
+                        CommandErrorCode.INVALID_FILE,
+                        f"File '{name}' is not an open UploadFile",
+                    )
+                if upload.size > definition.max_bytes:
+                    raise CommandException(
+                        CommandErrorCode.FILE_TOO_LARGE,
+                        f"File '{name}' exceeds the maximum size",
+                        {"max_bytes": definition.max_bytes, "received_bytes": upload.size},
+                    )
+
+                await upload.seek(0)
+                if definition.as_bytes:
+                    content = await upload.read(definition.max_bytes + 1)
+                    if len(content) > definition.max_bytes:
+                        raise CommandException(
+                            CommandErrorCode.FILE_TOO_LARGE,
+                            f"File '{name}' exceeds the maximum size",
+                            {"max_bytes": definition.max_bytes},
+                        )
+                    if len(content) != upload.size:
+                        raise CommandException(
+                            CommandErrorCode.INVALID_FILE,
+                            f"File '{name}' size does not match the uploaded data",
+                        )
+                    bound[name] = content
+                else:
+                    bound[name] = upload
 
             for name, dep_type in command.injections.items():
                 if dep_type is BackgroundTasks:

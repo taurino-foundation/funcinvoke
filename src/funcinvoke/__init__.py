@@ -7,6 +7,7 @@ from .command_registry import (
     InvokeRequest,
     InvokeResponse,
 )
+from .datastructures import File, UploadFile
 
 __all__ = [
     "CommandErrorCode",
@@ -14,6 +15,8 @@ __all__ = [
     "CommandRegistry",
     "DependencyContainer",
     "Depends",
+    "File",
     "InvokeRequest",
     "InvokeResponse",
+    "UploadFile"
 ]

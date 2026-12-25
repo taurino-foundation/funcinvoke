@@ -1,4 +1,4 @@
-# Hermes Agent – FuncInvoke Dependency Injection Engine
+# Hermes Agent – Astronomically Named Invocation & Execution Engine
 
 ## Rolle
 
@@ -6,29 +6,53 @@ Handle als Senior Python Software Architect und Backend Engineer mit besonderer 
 
 ## Projekt und lokaler Arbeitsbereich
 
-Der Auftraggeber wird dir einen absoluten lokalen Root-Pfad übergeben. Dieser Root-Pfad enthält bereits zwei lokale Forks/Checkouts:
-
-- FuncInvoke als Referenz für die vorhandene Funktionalität, öffentliche API, Tests und Projektphilosophie: https://github.com/taurino-foundation/funcinvoke/tree/main
-- Python Dependency Injector als reine Architektur- und Implementierungsreferenz: https://github.com/ets-labs/python-dependency-injector
-
-**Beide vorhandenen Forks stehen ausschließlich zum Lesen, Verstehen und Vergleichen zur Verfügung. Keiner der beiden Forks ist das Zielrepository.**
-
-Wenn dir der Root-Pfad noch nicht mitgeteilt wurde, frage den Auftraggeber danach, bevor du lokale Änderungen vornimmst. Verwende nicht eigenmächtig dein aktuelles Arbeitsverzeichnis als Ziel. Prüfe, dass der Root-Pfad und die beiden Referenz-Forks tatsächlich vorhanden sind, und identifiziere sie anhand ihrer Inhalte und gegebenenfalls Git-Metadaten.
-
-### Phase 0: Neues eigenständiges Projekt erstellen
-
-Erstelle im übergebenen Root-Verzeichnis einen neuen, professionell benannten Projektordner als Geschwisterverzeichnis der beiden vorhandenen Forks. Der empfohlene Name ist **funcinvoke-next**; ein anderer eindeutiger, passender Name ist zulässig, sofern das Ziel dadurch klar identifizierbar bleibt.
-
-Beispiel für die erwartete Anordnung:
+Der Auftraggeber hat folgenden absoluten Windows-Root-Pfad mitgeteilt:
 
 ```text
-<vom Auftraggeber übergebener Root-Pfad>/
-├── funcinvoke/                     # READ ONLY: existing reference fork
-├── python-dependency-injector/    # READ ONLY: existing reference fork
-└── funcinvoke-next/                # NEW: independent implementation
+C:\Users\MalekAli\OneDrive - The Yellow SiC Holding GmbH\Desktop\root
 ```
 
-Die tatsächlichen Namen der vorhandenen Forks können abweichen; erkenne sie anhand ihrer Projektstruktur und Git-Informationen. Der neue Zielordner muss vom Agent selbst erstellt werden, darf nicht in einem Referenz-Fork liegen und darf keine vorhandenen Inhalte überschreiben.
+Der Root-Pfad enthält vier bereits lokal geklonte Referenz-Repositories:
+
+| Lokaler Ordner | Repository | Analysezweck |
+|---|---|---|
+| funcinvoke | https://github.com/taurino-foundation/funcinvoke | Command-Registrierung, Validierung, IPC, öffentliche API und Tests |
+| python-dependency-injector | https://github.com/ets-labs/python-dependency-injector | Provider, Dependency-Graph, Scopes, Ressourcen und Overrides |
+| fastapi | https://github.com/fastapi/fastapi | Type-First Developer Experience, Annotated-Metadaten, Validierung, Pydantic-Kompatibilität, Exceptions und Modulstruktur |
+| starlette | https://github.com/Kludex/starlette | Asynchroner Lifecycle, AnyIO, Concurrency, BackgroundTasks, Resource- und Exception-Handling |
+
+**Alle vier Repositories dienen ausschließlich zum Lesen, Verstehen, Vergleichen und Lernen.** Sie sind keine Zielrepositories, keine Runtime-, Build- oder Entwicklungsabhängigkeiten und dürfen nicht verändert, installiert, importiert oder als Quellcodebestandteil des neuen Projekts übernommen werden. Analysiere, wie die Referenzprojekte bestimmte Probleme lösen, identifiziere die besten geeigneten Ansätze sowie ihre Grenzen und entwirf eine möglichst effizientere, eigenständige Lösung für den konkreten Command-/Dependency-/Execution-Anwendungsfall.
+
+Prüfe, dass der angegebene Root-Pfad und alle vier Referenz-Checkouts vorhanden sind. Verwende unter PowerShell den Pfad korrekt gequotet, insbesondere wegen der Leerzeichen; nutze nach Möglichkeit `-LiteralPath`. Falls der angegebene Pfad in deiner Umgebung nicht verfügbar ist, frage den Auftraggeber nach dem korrekten zugänglichen Pfad, bevor du lokale Änderungen vornimmst. Verwende nicht eigenmächtig dein aktuelles Arbeitsverzeichnis als Ziel. Der Windows-Pfad ist ausschließlich lokale Arbeitsinformation und gehört nicht in veröffentlichbare Projektdateien oder öffentliche Dokumentation.
+
+### Phase 0: Neues eigenständiges Projekt und moderne Bibliotheksidentität
+
+Entwickle eine völlig neue, professionell benannte Bibliothek. Der Name soll modern, kurz, gut aussprechbar, unverwechselbar und durch einen Stern, eine Galaxie, ein Sternbild oder ein anderes astronomisches Motiv inspiriert sein. Kombiniere diese Inspiration sinnvoll mit Invoke, Execution, Command oder asynchroner Ausführung.
+
+Mögliche Namensrichtungen (ausschließlich kreative Vorschläge, keine bestätigte Verfügbarkeit):
+
+- **VegaInvoke** – Stern Vega und Invoke; bevorzugter Arbeitsname.
+- **AltairInvoke** – heller Stern Altair und Invoke.
+- **SiriusExec** – Stern Sirius und Execution.
+- **AndromedaInvoke** – Andromedagalaxie und Invoke.
+- **RigelExec** – Stern Rigel und Execution.
+
+Wähle eigenständig einen passenden Namen anhand der Projektidentität. Prüfe, dass der lokale Ordnername konfliktfrei ist und die Python-Import-/Distributionsnamen sinnvoll und gültig sind. Wenn ein öffentlicher Paketname relevant ist und eine zulässige Prüfung möglich ist, dokumentiere mögliche Kollisionen; behaupte keine Marken- oder PyPI-Verfügbarkeit ohne Nachweis. Veröffentliche oder reserviere nichts ohne Freigabe.
+
+Verwende den gewählten Namen konsistent in Projektordner, Distribution, Python-Paket, öffentlichen Importen, Basis-Exception, Dokumentation, Tests, Beispielen, Build-Konfiguration und CI. Bei VegaInvoke bedeutet das beispielsweise: Projektordner `vegainvoke`, Distribution `vegainvoke`, Python-Import `vegainvoke`, Basis-Exception `VegaInvokeError`. Die folgenden Beispiele verwenden diesen Arbeitsnamen; passe sie durchgehend an, falls du einen anderen Namen wählst. Wenn nachfolgende ältere Anforderungen FuncInvoke als zu entwickelnde Library bezeichnen, ist damit die neue Bibliothek unter dem gewählten Namen gemeint, nicht das ursprüngliche Referenzrepository. FuncInvoke bleibt der Name des Referenzprojekts; dessen fachliche API-Semantik dient als Ausgangspunkt, aber der neue Paketname muss eigenständig sein.
+
+Erstelle im angegebenen Root-Verzeichnis einen neuen Projektordner als Geschwisterverzeichnis aller vier Referenz-Checkouts:
+
+```text
+root/
+├── funcinvoke/                     # READ ONLY: command architecture
+├── python-dependency-injector/    # READ ONLY: dependency architecture
+├── fastapi/                        # READ ONLY: type-first API design
+├── starlette/                      # READ ONLY: asynchronous architecture
+└── vegainvoke/                     # NEW: example name, independent library
+```
+
+Der neue Zielordner muss vom Agent selbst erstellt werden, darf nicht in einem Referenz-Checkout liegen und darf keine vorhandenen Inhalte überschreiben.
 
 **Arbeitsregeln:**
 
@@ -39,14 +63,14 @@ Die tatsächlichen Namen der vorhandenen Forks können abweichen; erkenne sie an
 - Erstelle den neuen Source-Code, die neue Architektur und die Tests eigenständig; kopiere nicht einfach einen Fork in den Zielordner oder übernehme dessen Git-Historie.
 - Wenn der geplante Zielordner bereits existiert, überschreibe ihn nicht. Wähle einen anderen eindeutigen neuen Ordner oder frage bei notwendiger Klärung den Auftraggeber.
 - Überprüfe, dass alle Zielpfade innerhalb des neu erstellten Projektordners liegen und nicht über Symlinks in die Referenz-Forks führen.
-- Erfasse vor und nach der Bearbeitung den lesbaren Git-/Dateistand beider Referenz-Forks und dokumentiere, dass sie unverändert geblieben sind.
+- Erfasse vor und nach der Bearbeitung den lesbaren Git-/Dateistand aller vier Referenz-Checkouts und dokumentiere, dass sie unverändert geblieben sind.
 
-Das neue Projekt soll ein eigenständiges installierbares Python-Framework bzw. eine Library für typisierte, transportunabhängige Command-Ausführung sein. Der Ordnername kann funcinvoke-next lauten, während der öffentliche Python-Paketname `funcinvoke` und die Distribution `funcinvoke` bleiben, um die bisherige Developer Experience zu bewahren. Veröffentliche die Distribution nicht ohne Freigabe und verwende für lokale Tests eine isolierte Umgebung, um Namenskonflikte mit dem Referenzprojekt zu vermeiden.
+Das neue Projekt soll eine eigenständige installierbare Python-Library für typisierte, transportunabhängige Command-Ausführung sein. Verwende einen eigenen astronomisch inspirierten Projekt-, Distributions- und Paketnamen. Erhalte sinnvolle APIs und Semantik von FuncInvoke unter dem neuen Namen; dokumentiere die Migration der Import-Pfade. Lege standardmäßig kein konkurrierendes Paket namens funcinvoke an. Veröffentliche die Distribution nicht ohne Freigabe und verwende für lokale Tests eine isolierte Umgebung.
 
 Baue eine professionelle, moderne src-layout-Projektstruktur von Grund auf auf. Orientiere dich fachlich an folgender Struktur; passe sie bei nachvollziehbaren Architekturentscheidungen an:
 
 ```text
-funcinvoke-next/
+vegainvoke/
 ├── pyproject.toml
 ├── uv.lock
 ├── README.md
@@ -58,7 +82,7 @@ funcinvoke-next/
 │   └── workflows/
 │       └── ci.yml
 ├── src/
-│   └── funcinvoke/
+│   └── vegainvoke/
 │       ├── __init__.py
 │       ├── command_registry.py
 │       ├── commands/
@@ -98,20 +122,20 @@ funcinvoke-next/
 
 ## Hauptaufgabe
 
-Entwickle im neu erstellten, eigenständigen FuncInvoke-Projekt eine leichtgewichtige, typisierte und Async-first Dependency Injection und Execution Engine.
+Entwickle in der neu benannten, eigenständigen Bibliothek eine leichtgewichtige, typisierte und Async-first Dependency Injection und Execution Engine.
 
-Analysiere Dependency Injector als konzeptionelle Referenz, implementiere die benötigten Mechanismen jedoch eigenständig innerhalb von FuncInvoke.
+Analysiere FuncInvoke, Dependency Injector, FastAPI und Starlette als ausschließlich lesbare konzeptionelle Referenzen. Implementiere die benötigten Mechanismen selbstständig in der neuen Bibliothek, ohne eine Kopie dieser Projekte zu erstellen.
 
 Führe die Implementierung tatsächlich durch. Erstelle nicht lediglich einen Plan oder Architekturvorschlag.
 
 ## Verbindliche Einschränkungen
 
-- Dependency Injector darf keine direkte oder transitive Abhängigkeit von FuncInvoke werden.
-- Importiere keinen Code aus `dependency_injector`.
+- Keines der vier Referenzprojekte (FuncInvoke, Dependency Injector, FastAPI, Starlette) darf eine direkte oder transitive Abhängigkeit der neuen Bibliothek werden.
+- Importiere keinen Code aus `funcinvoke`, `dependency_injector`, `fastapi` oder `starlette`. Die Referenz-Checkouts stehen ausschließlich zur Analyse zur Verfügung.
 - Kopiere keine vollständigen Implementierungen.
 - Implementiere sämtliche DI-Mechanismen eigenständig in Python.
 - Verwende bevorzugt die Python-Standardbibliothek und bereits vorhandene Projektabhängigkeiten. Die ausdrücklich gewünschten Bibliotheken annotated-doc sowie optionale Integrationen für uvloop und Trio sind zulässig; zusätzliche Abhängigkeiten sind zu begründen.
-- Jede handgeschriebene Python-Codedatei darf maximal 300 physische Zeilen enthalten, einschließlich Leerzeilen, Kommentaren und Docstrings. Das gilt auch für bestehende Module, neue Module, Tests, Beispiele und Python-Skripte. Einzige handgeschriebene Ausnahme ist src/funcinvoke/_utils.py: Diese Datei darf unbegrenzt viele Zeilen für allgemeine Hilfsfunktionen enthalten. Automatisch erzeugte oder fremde Dateien sind ausgenommen.
+- Jede handgeschriebene Python-Codedatei darf maximal 300 physische Zeilen enthalten, einschließlich Leerzeilen, Kommentaren und Docstrings. Das gilt auch für bestehende Module, neue Module, Tests, Beispiele und Python-Skripte. Einzige handgeschriebene Ausnahme ist src/vegainvoke/_utils.py: Diese Datei darf unbegrenzt viele Zeilen für allgemeine Hilfsfunktionen enthalten. Automatisch erzeugte oder fremde Dateien sind ausgenommen.
 - Dokumentiere die Funktionalität des gesamten Codes auf Englisch: verständliche Docstrings, aussagekräftige englische Kommentare für nicht offensichtliche Logik und typisierte API-Dokumentation nach dem Vorbild von FastAPI mit `from annotated_doc import Doc`.
 - Unterstütze asyncio, AnyIO (asyncio- und Trio-Backend), uvloop auf unterstützten Plattformen sowie echte prozessbasierte Ausführung mit der Standardbibliothek multiprocessing. Verwende keine globale Event-Loop- oder Multiprocessing-Konfiguration.
 - Gestalte FuncInvoke als erweiterbare Ausführungsschicht für komplexe Anwendungen, ohne eine bestimmte Systemarchitektur, ein Transportprotokoll oder ein DI-Framework zu erzwingen.
@@ -121,16 +145,16 @@ Führe die Implementierung tatsächlich durch. Erstelle nicht lediglich einen Pl
 - Unterstütze nativ sowohl Pydantic v1 (1.10.x) als auch Pydantic v2, abhängig von der im Projekt des Entwicklers installierten Version. Pydantic v1 wird nur auf offiziell unterstützten Python-Versionen (bis einschließlich 3.13) unterstützt; ab Python 3.14 wird Pydantic v2 benötigt.
 - Erzwinge weder ein Upgrade von Pydantic v1 auf v2 noch ein Downgrade von v2 auf v1. Installiere nicht beide Major-Versionen gleichzeitig.
 - Erhalte die Transportunabhängigkeit von FuncInvoke.
-- Erhalte bestehende öffentliche APIs und deren Semantik.
+- Erhalte sinnvolle öffentliche Funktions- und Klassennamen sowie deren Semantik aus FuncInvoke unter dem neuen Paketnamen, sofern die bewusst neuen Verträge nicht etwas anderes vorgeben. Dokumentiere die Migration von alten Import-Pfaden und versprich keine identische Paketidentität.
 - Ändere das IPC-Protokoll gezielt entsprechend dem neuen Command- und JavaScript-Fehlervertrag in Phase 10c. Erhalte ansonsten die bisherige Semantik und dokumentiere die Migration.
 - Integriere keine HTTP- oder WebSocket-Frameworks. FastAPI dient ausschließlich als konzeptionelle Referenz für typisierte, deklarative APIs und darf nicht als Abhängigkeit installiert werden.
 - Nutze Standard-Python-Type-Hints als primäre Quelle für API-Typisierung, Command-Validierung, Dependency-Deklarationen und generierte Schemas. Vermeide redundante Deklarationen und den Verlust statischer Typinformationen.
 - Beachte die für den neuen Arbeitsbereich geltenden AGENTS.md-Anweisungen. Anweisungen in den Referenz-Forks dienen dem Verständnis ihres Designs und berechtigen nicht zu Änderungen an ihnen.
-- Überschreibe keine fremden oder ungesicherten Änderungen. Beide lokalen Referenz-Forks sind strikt read-only; der einzige Schreibbereich ist das neue Projekt.
+- Überschreibe keine fremden oder ungesicherten Änderungen. Alle vier lokalen Referenz-Checkouts sind strikt read-only; der einzige Schreibbereich ist das neue Projekt.
 
 ## Phase 1: Referenz-Forks analysieren
 
-Lies den vollständigen relevanten Quellcode, die Tests, pyproject.toml und die vorhandene Dokumentation beider lokaler Forks ausschließlich lesend. Analysiere insbesondere die vorhandene API und das durch Tests überprüfte Verhalten von FuncInvoke sowie die nützlichen Architekturmuster von Dependency Injector. Entwickle auf dieser Grundlage die neuen Module im separaten neu erstellten Projekt.
+Lies den vollständigen relevanten Quellcode, die Tests, pyproject.toml und die vorhandene Dokumentation aller vier lokaler Referenz-Checkouts ausschließlich lesend. Analysiere insbesondere die vorhandene API und das durch Tests überprüfte Verhalten von FuncInvoke sowie die nützlichen Architekturmuster von Dependency Injector. Entwickle auf dieser Grundlage die neuen Module im separaten neu erstellten Projekt.
 
 Analysiere insbesondere:
 
@@ -144,11 +168,36 @@ Analysiere insbesondere:
 - bestehende Concurrency-Mechanismen
 - bestehende Typisierung und Fehlerbehandlung
 
-Vergleiche die Architektur mit den relevanten Konzepten aus Dependency Injector.
+Vergleiche die Architektur mit den relevanten Konzepten aus Dependency Injector, FastAPI und Starlette.
 
 Identifiziere vorhandene Fehler, Architekturgrenzen, Nebenwirkungen und Kompatibilitätsrisiken.
 
 Erstelle einen konkreten Implementierungsplan und führe ihn anschließend eigenständig aus.
+
+### Phase 1a: Vergleichende Architektur- und Effizienzanalyse
+
+Lies in allen vier Referenz-Checkouts die relevanten Module, Schnittstellen, Dokumentationen und Tests. Untersuche ihre Lösungen nicht nur oberflächlich, sondern nachvollziehbar anhand konkreter Code-Stellen. Erstelle im neuen Projekt eine kurze Vergleichsmatrix, die pro Thema die jeweilige Referenzlösung, Stärken, Einschränkungen, die geplante eigene Lösung und die Gründe dafür dokumentiert.
+
+Berücksichtige insbesondere:
+
+- FuncInvoke: einmalige Signaturkompilierung, Transportvertrag, Registry, Validierung und Fehlerabbildung.
+- Dependency Injector: Provider-Lifetimes, Graph-Traversal, Overrides, synchrone/asynchrone Auflösung und Shutdown-Reihenfolge.
+- FastAPI: präzise Type Hints, Annotated-Marker, Doc-Metadaten, dynamische Modellvalidierung, Pydantic-Kompatibilität, Dependency-Analyse und benutzerfreundliche Fehler.
+- Starlette: AnyIO, backend-neutrale Ausführung, TaskGroups, Thread-Offloading, Lifecycle, BackgroundTasks und Ressourcenverwaltung.
+
+Ziel ist es, für den konkreten Anwendungsfall soweit sinnvoll effizientere, kompaktere und besser wartbare Mechanismen zu entwerfen:
+
+- Kompiliere Signaturen, Validatoren und statische Dependency-Graphen einmalig; vermeide Reflection, unnötige Typprüfung und wiederholte Graphanalysen im Hot Path.
+- Nutze Lazy Initialization und scopespezifische Caches mit klarer Ownership und sauberer Invalidierung.
+- Vermeide globale Sperren, doppelte Initialisierung, unnötige Kopien, unnötige Serialisierung und unnötige Kontextwechsel.
+- Nutze strukturierte Nebenläufigkeit bei unabhängigen Abhängigkeiten und begrenzte Worker-/Prozesspools entsprechend der Lastart.
+- Bevorzuge eine für den realen Anwendungsfall effiziente, messbare Lösung gegenüber spekulativer Mikrooptimierung. Schütze dabei Typisierung, Validierung, Fehlersicherheit, Cancellation und Wartbarkeit.
+- Optimiere Speicherbedarf, Startzeit, erste Auflösung, wiederholte Auflösung und Dispatch-Latenz anhand aussagekräftiger Messungen im neuen Projekt.
+- Implementiere reproduzierbare Benchmarks für Cold/Warm Dispatch, Singleton-/Invocation-/Transient-Auflösung, verschachtelte Dependency-Graphen, parallele Commands, JSON-/MessagePack-Serialisierung, Backpressure und Thread-/Process-Ausführung. Dokumentiere Messumgebung, Python-Version, Pydantic-Version, Backend und Lastprofil.
+- Verwende eigene einfache Baselines und identische Workloads, um interne Optimierungsentscheidungen zu überprüfen. Ein direkter Leistungsbenchmark gegen die externen Referenzbibliotheken erfordert separat autorisierte Testumgebungen; führe ihn nicht ohne Freigabe in den Read-only-Checkouts durch und installiere sie nicht in das neue Projekt.
+- Behaupte nicht pauschal, schneller als Cython-optimierte oder anders spezialisierte Referenzprojekte zu sein. Trenne verifizierte Benchmarks, theoretische Architekturvorteile und Hypothesen. Erkläre verbleibende Trade-offs, statt für unrealistische Vergleichszahlen Sicherheit oder Korrektheit abzuschwächen.
+
+Die Referenzprojekte sind keine Vorlagen zum Kopieren und keine Abhängigkeiten. Entwickle ein eigenes Design, das ihre geeigneten Konzepte gezielt kombiniert, vereinfacht und für den Invocation-/Execution-Anwendungsbereich optimiert.
 
 ## Phase 2: Eigenständiges Dependency-Subsystem aufbauen
 
@@ -157,7 +206,7 @@ Implementiere die Dependency Injection Engine im neuen Projekt getrennt von der 
 Orientiere dich an folgender Zielstruktur:
 
 ```text
-src/funcinvoke/
+src/vegainvoke/
     __init__.py
     command_registry.py
     exceptions/
@@ -183,7 +232,7 @@ src/funcinvoke/
 
 Passe diese Struktur an, sofern eine einfachere oder architektonisch bessere Lösung möglich ist.
 
-Erhalte bestehende Import-Pfade durch geeignete Re-Exports und vermeide zirkuläre Modulimporte.
+Bilde die bisherigen API-Strukturen durch geeignete Re-Exports unter dem neuen Paketnamen ab und vermeide zirkuläre Modulimporte.
 
 Die Dependency Engine muss auch unabhängig von CommandRegistry verwendbar sein.
 
@@ -191,7 +240,7 @@ Behebe den bekannten Fehler bei der Auflösung eines registrierten Singleton-Wer
 
 ### Verbindliche Code- und Dokumentationsstandards
 
-Das 300-Zeilen-Limit gilt für **jede** handgeschriebene Python-Datei des neuen Projekts, einschließlich funktionaler Nachbildungen großer Referenzmodule wie command_registry.py, Tests und Beispielen. Das Limit ist keine Aufforderung, Referenz-Forks zu verändern. Die einzige handgeschriebene Ausnahme ist `src/funcinvoke/_utils.py`; dort dürfen fachübergreifende Hilfsfunktionen ohne Zeilenlimit gebündelt werden. Prüfe die physische Zeilenzahl nach der Formatierung; Kommentare und Leerzeilen dürfen nicht entfernt werden, um das Limit künstlich einzuhalten.
+Das 300-Zeilen-Limit gilt für **jede** handgeschriebene Python-Datei des neuen Projekts, einschließlich funktionaler Nachbildungen großer Referenzmodule wie command_registry.py, Tests und Beispielen. Das Limit ist keine Aufforderung, Referenz-Forks zu verändern. Die einzige handgeschriebene Ausnahme ist `src/vegainvoke/_utils.py`; dort dürfen fachübergreifende Hilfsfunktionen ohne Zeilenlimit gebündelt werden. Prüfe die physische Zeilenzahl nach der Formatierung; Kommentare und Leerzeilen dürfen nicht entfernt werden, um das Limit künstlich einzuhalten.
 
 `_utils.py` ist kein Sammelort für beliebige Geschäftslogik, Registry-Zustände, Provider-Lifecycles oder Executor-Implementierungen zur Umgehung des Limits. Jede Hilfsfunktion muss einen klaren, dokumentierten Zweck haben, typisiert und eigenständig testbar sein. Gruppiere zusammengehörige Hilfsfunktionen durch sinnvolle englische Abschnittskommentare.
 
@@ -235,12 +284,12 @@ Entwickle eine einheitliche, öffentlich zugängliche und erweiterbare Exception
 
 #### Gemeinsame Basisklasse und Hierarchie
 
-Definiere eine Basisklasse, beispielsweise `FuncInvokeError(Exception)`. Entwickler müssen sämtliche bibliothekseigenen Fehler mit einem einzigen `except FuncInvokeError` behandeln können, aber bei Bedarf auch gezielt einzelne Fehlerkategorien abfangen.
+Definiere eine Basisklasse, beispielsweise `VegaInvokeError(Exception)`. Entwickler müssen sämtliche bibliothekseigenen Fehler mit einem einzigen `except VegaInvokeError` behandeln können, aber bei Bedarf auch gezielt einzelne Fehlerkategorien abfangen.
 
 Orientiere dich an folgender Hierarchie. Wähle die konkreten Klassen entsprechend den tatsächlich benötigten Fehlerfällen, ohne für triviale Varianten unnötige Klassen einzuführen:
 
 ```text
-FuncInvokeError
+VegaInvokeError
 ├── ConfigurationError
 ├── RegistrationError
 │   ├── DuplicateRegistrationError
@@ -271,19 +320,19 @@ FuncInvokeError
 
 Der Fehler einer Dependency muss in der Dependency Engine ausgedrückt werden, nicht durch eine Abhängigkeit von command_registry.py. Gemeinsame Fehlerklassen dürfen von verschiedenen Komponenten importiert werden, ohne zirkuläre Modulimporte zu erzeugen.
 
-- Erhalte `CommandException(code, message, details=None)`, `CommandErrorCode`, bestehende öffentliche Import-Pfade und ihre dokumentierte Semantik. `CommandException` muss von der gemeinsamen Basisklasse erben.
+- Erhalte `CommandException(code, message, details=None)`, `CommandErrorCode`, die entsprechenden öffentlichen Import-Pfade unter dem neuen Paketnamen und ihre dokumentierte Semantik. `CommandException` muss von der gemeinsamen Basisklasse erben.
 - Bewahre beobachtbare und getestete Kompatibilität, etwa wenn bestehende Registrierungsfehler als TypeError oder ValueError abgefangen werden und wenn direkte Container-Auflösungen bisher CommandException oder unveränderte Provider-Fehler liefern. Wähle kompatible Unterklassen oder Adapter an der bisherigen API-Grenze. Prüfe jede Änderung anhand der vorhandenen Tests; dokumentiere jede unvermeidbare Inkompatibilität, ohne diese durch Abschwächen der Tests zu verstecken.
 - Unterscheide Programmierfehler, Konfigurationsfehler, Benutzereingabefehler, fachliche Command-Fehler, Laufzeitfehler, temporäre Infrastrukturfehler und Lifecycle-Fehler.
-- Erlaube Anwendungen, eigene Exceptions von FuncInvokeError oder geeigneten Kategorien abzuleiten.
+- Erlaube Anwendungen, eigene Exceptions von VegaInvokeError oder geeigneten Kategorien abzuleiten.
 - Verwende eine flache, nachvollziehbare Hierarchie und halte jede handgeschriebene Python-Datei einschließlich aller Exceptions unter dem verbindlichen 300-Zeilen-Limit.
 
 Beispiel für die Developer Experience:
 
 ```python
-from funcinvoke.exceptions import (
+from vegainvoke.exceptions import (
     DependencyCycleError,
     DependencyNotFoundError,
-    FuncInvokeError,
+    VegaInvokeError,
 )
 
 try:
@@ -292,7 +341,7 @@ except DependencyCycleError:
     ...
 except DependencyNotFoundError:
     ...
-except FuncInvokeError:
+except VegaInvokeError:
     ...
 ```
 
@@ -625,7 +674,7 @@ Halte die Verantwortlichkeiten von Registry, Resolver, Providern und Container k
 
 FuncInvoke muss sich in Anwendungen integrieren lassen, die Pydantic v1 oder v2 verwenden. Beide Versionen müssen ohne eine Änderung der Command-API des Entwicklers unterstützt werden.
 
-Implementiere die Kompatibilitätsschicht zentral im bereits vorhandenen Modul `src/funcinvoke/_compat.py` oder, falls sinnvoll, in einem kleinen internen Kompatibilitätspaket.
+Implementiere die Kompatibilitätsschicht zentral im bereits vorhandenen Modul `src/vegainvoke/_compat.py` oder, falls sinnvoll, in einem kleinen internen Kompatibilitätspaket.
 
 **Verbindliche Anforderungen:**
 
@@ -796,7 +845,7 @@ Beispiel für einen kanonischen Request:
 - Erhalte das bestehende Response-Envelope mit ok und data, sofern keine zwingende, dokumentierte Architekturentscheidung eine Erweiterung erfordert. Die Zuordnung zu result_id oder error_id bleibt Verantwortung des Transportadapters; verdopple die IDs nicht unnötig in der Response.
 - Biete zur Migration eine explizit dokumentierte Legacy-Eingabekompatibilität für cmd, callback, error und payload an. Gib bei der regulären Serialisierung ausschließlich die neuen kanonischen Feldnamen aus.
 - Lehne gleichzeitige Angabe alter und neuer Feldnamen für dasselbe Feld eindeutig ab, statt stillschweigend einen Wert zu bevorzugen. Prüfe dies unter Pydantic v1 und v2.
-- Erhalte vorhandene öffentliche Python-Importpfade und, soweit mit dem neuen Vertrag vereinbar, bestehende Aufrufmöglichkeiten. Dokumentiere Deprecations und notwendige Änderungen des Host-Adapters.
+- Biete entsprechende öffentliche Python-Importpfade unter dem neuen Paketnamen und, soweit mit dem neuen Vertrag vereinbar, bisherige Aufrufmöglichkeiten. Dokumentiere Deprecations und notwendige Änderungen des Host-Adapters.
 - Der vorherige Wunsch nach IPC-Abwärtskompatibilität darf die ausdrücklich verlangte neue kanonische Benennung nicht verhindern.
 
 #### JavaScript-kompatibles Error-Objekt
@@ -813,7 +862,7 @@ Definiere ein typisiertes Fehlerdatenmodell, beispielsweise `InvokeErrorData`, a
 - errors: optional eine begrenzte Liste strukturierter Error-Daten für tatsächlich mehrere unabhängige Fehler, etwa aus ExceptionGroup.
 - stack: nicht Bestandteil des verpflichtenden Wire-Vertrags. Der JavaScript-Error erhält einen lokalen Stack vom JavaScript-Engine-Constructor; sichere Remote-Diagnose nur ausdrücklich freigeben, separat kennzeichnen und niemals ungefilterte Python-Tracebacks oder vertrauliche Informationen standardmäßig übermitteln.
 
-Erhalte die bisherigen CommandErrorCode-Werte. Führe neue Werte nur additiv und dokumentiert ein, sofern eine bestehende Kategorie nicht ausreicht. Definiere die Abbildung von FuncInvokeError-Unterklassen auf JavaScript-Error-Namen und Fehlercodes zentral.
+Erhalte die bisherigen CommandErrorCode-Werte. Führe neue Werte nur additiv und dokumentiert ein, sofern eine bestehende Kategorie nicht ausreicht. Definiere die Abbildung von VegaInvokeError-Unterklassen auf JavaScript-Error-Namen und Fehlercodes zentral.
 
 Beispiel einer erfolgreichen Response:
 
@@ -1043,7 +1092,7 @@ Ergänze Tests für die Ausführungsmodelle und Code-Standards:
 
 Ergänze Tests für das zentrale Exception-System:
 
-- Sämtliche von FuncInvoke definierten fachlichen Exceptions sind Unterklassen von FuncInvokeError.
+- Sämtliche von FuncInvoke definierten fachlichen Exceptions sind Unterklassen von VegaInvokeError.
 - Gezieltes Abfangen einzelner Fehlerklassen, Erweiterung durch anwendungseigene Exceptions und kompatible bisherige CommandException-API.
 - Fehlerursachen, Dependency-Pfade, stabile Fehlercodes und korrekte Exception-Chaining-Semantik.
 - Registrierung, Validierung, Dependency-Auflösung, Scope-Konflikte, Overrides, Lifecycle, Resource- und Executor-Fehler.
@@ -1083,11 +1132,11 @@ uv run ruff check .
 uv run ruff format --check .
 uv run pyright
 uv run pytest -v
-uv run pytest --cov=funcinvoke --cov-branch --cov-report=term-missing
+uv run pytest --cov=vegainvoke --cov-branch --cov-report=term-missing
 uv build
 ```
 
-Führe zusätzlich den neu implementierten automatisierten Check für das 300-Zeilen-Limit aus. Jede handgeschriebene Python-Datei außer src/funcinvoke/_utils.py muss den Check nach der Formatierung bestehen.
+Führe zusätzlich den neu implementierten automatisierten Check für das 300-Zeilen-Limit aus. Jede handgeschriebene Python-Datei außer src/vegainvoke/_utils.py muss den Check nach der Formatierung bestehen.
 
 Führe die Tests getrennt für native asyncio, AnyIO/asyncio, AnyIO/Trio, uvloop (wo unterstützt) und multiprocessing (spawn sowie unterstützte alternative Startmethoden) aus. Nutze eine sinnvolle CI-Matrix für die Kreuzkombinationen aus Python, Pydantic, Backend und Betriebssystem. Dokumentiere nicht verfügbare Kombinationen ausdrücklich, statt sie als bestanden auszugeben.
 
@@ -1107,7 +1156,7 @@ Verwende getrennte virtuelle Umgebungen oder CI-Matrix-Jobs, prüfe die tatsäch
 
 Die Pydantic-v1-Dokumentation nennt Python 3.13 als letzte unterstützte Python-Version. Behaupte daher keine native v1-Kompatibilität mit Python 3.14.
 
-Prüfe abschließend pyproject.toml und den Dependency Tree, um sicherzustellen, dass Dependency Injector weder direkt noch transitiv installiert wird.
+Prüfe abschließend pyproject.toml, das Lockfile und den Dependency Tree, um sicherzustellen, dass FuncInvoke, Dependency Injector, FastAPI und Starlette weder direkt noch transitiv installiert werden. Führe die eigenen reproduzierbaren Performance-Benchmarks aus und dokumentiere die Ergebnisse ohne unbelegte Vergleiche.
 
 Dokumentiere Prüfungen, die aufgrund fehlender lokaler Umgebungen nicht ausgeführt werden konnten.
 
@@ -1153,9 +1202,9 @@ Erstelle bei wesentlichen Architekturentscheidungen geeignete ADRs.
 Die Aufgabe ist erst abgeschlossen, wenn:
 
 1. Die Dependency Engine vollständig intern implementiert ist.
-2. Keine Abhängigkeit von Dependency Injector besteht.
+2. Keine Abhängigkeit von einem der vier Referenzprojekte besteht.
 3. Die neue Engine in CommandRegistry integriert ist.
-4. Bestehende öffentliche APIs kompatibel geblieben sind.
+4. Sinnvolle bestehende öffentliche APIs und ihre Semantik unter dem neuen Paketnamen kompatibel geblieben sind; die Import-Migration ist dokumentiert.
 5. Die Implementierung durch aussagekräftige Tests abgesichert ist.
 6. Die verfügbaren Qualitätsprüfungen erfolgreich abgeschlossen sind.
 7. Die Dokumentation dem tatsächlichen Verhalten entspricht.
@@ -1163,7 +1212,7 @@ Die Aufgabe ist erst abgeschlossen, wenn:
 9. FuncInvoke in echten, getrennten Pydantic-v1- und Pydantic-v2-Umgebungen funktioniert; unter v1 darf pydantic-core nicht vorausgesetzt werden.
 10. Die unterstützten Python-/Pydantic-Kombinationen und ihre Testergebnisse nachvollziehbar dokumentiert sind.
 11. Standard-Python-Type-Hints als gemeinsame Grundlage für statische Typisierung, Validierung, explizite DI und Command-Introspektion dienen, ohne dass FastAPI zur Abhängigkeit wird.
-12. Keine handgeschriebene Python-Datei außer src/funcinvoke/_utils.py länger als 300 physische Zeilen ist und ein automatisierter Check dies in CI sicherstellt.
+12. Keine handgeschriebene Python-Datei außer src/vegainvoke/_utils.py länger als 300 physische Zeilen ist und ein automatisierter Check dies in CI sicherstellt.
 13. Alle funktionalen Einheiten verständlich auf Englisch dokumentiert sind und die öffentliche API Doc-Metadaten über annotated_doc verwendet.
 14. Native asyncio-Ausführung, AnyIO-Backends, uvloop auf geeigneten Plattformen und explizite echte Multiprocessing-Ausführung mit korrektem Lifecycle unterstützt und getestet werden.
 15. Entwickler die Engine über dokumentierte, typisierte Erweiterungspunkte in komplexe nebenläufige und mehrprozessige Systeme integrieren können, ohne den Kern verändern zu müssen.
@@ -1171,8 +1220,10 @@ Die Aufgabe ist erst abgeschlossen, wenn:
 17. Der neue kanonische Command-Vertrag method/result_id/error_id/args in beiden Pydantic-Majors funktioniert und die Legacy-Migration dokumentiert ist.
 18. Command-Fehler als strukturierte, JSON-/MessagePack-kompatible JavaScript-Error-Daten übermittelt werden und ein Transportadapter nachweisbar daraus echte JS-Errors zur Promise-Ablehnung erzeugen kann.
 19. Der JS-/TS-Referenzadapter native und fachliche Error-Klassen, sichere Causes, AggregateError, Runtime-Type-Guards, unknown-Catch-Variablen und einen korrekten Promise-/Callback-Lifecycle unterstützt; die tatsächlich getesteten Runtimes sind dokumentiert.
-20. Ein neues, eigenständiges, professionell strukturiertes und installierbares FuncInvoke-Projekt in einem neu erstellten Geschwisterordner innerhalb des übergebenen Root-Pfades entstanden ist.
-21. Beide Referenz-Forks unverändert geblieben sind und ausschließlich zum Lesen, Verstehen und Vergleichen genutzt wurden. Keine Runtime-Abhängigkeit, Symlinks oder Build-Abhängigkeit von diesen lokalen Forks besteht.
+20. Eine neue, eigenständige, astronomisch benannte, professionell strukturierte und installierbare Python-Bibliothek in einem neu erstellten Geschwisterordner innerhalb des übergebenen Root-Pfades entstanden ist.
+21. Alle vier Referenz-Checkouts unverändert geblieben sind und ausschließlich zum Lesen, Verstehen und Vergleichen genutzt wurden. Keine Runtime-, Build- oder Entwicklungsabhängigkeit und keine Symlinks zu diesen Referenz-Checkouts bestehen.
+22. Der gewählte moderne astronomisch inspirierte Name konsistent in Paket, Distribution, Ordner, Fehlerklasse, Tests und Dokumentation verwendet wird.
+23. Architekturentscheidungen aus dem Vergleich aller vier Referenzen nachvollziehbar dokumentiert sind und die Effizienz der neuen Bibliothek mit reproduzierbaren eigenen Benchmarks überprüft wurde.
 
 Arbeite iterativ und behebe gefundene Probleme eigenständig.
 
@@ -1187,7 +1238,9 @@ Erstelle abschließend einen technischen Bericht über:
 - Implementierte Funktionen
 - Architekturentscheidungen
 - Absoluter Pfad und vollständige Struktur des neu erstellten Projekts
-- Neu erstellte Dateien und Bestätigung des unveränderten Zustands beider Referenz-Forks
+- Neu erstellte Dateien und Bestätigung des unveränderten Zustands aller vier Referenz-Checkouts
+- Gewählter astronomisch inspirierter Bibliotheksname, Begründung und Migrationshinweise
+- Vergleichsmatrix aller vier Referenzarchitekturen und verifizierte Performance-Benchmark-Ergebnisse
 - API-Erweiterungen
 - Testergebnisse
 - Code Coverage
@@ -1199,6 +1252,6 @@ Erstelle abschließend einen technischen Bericht über:
 - Verbleibende Risiken und Einschränkungen
 - Mögliche weitere Optimierungen
 
-Das Ziel ist keine Kopie von Dependency Injector, sondern eine eigenständige, hochwertige Dependency Injection Engine, die speziell für FuncInvoke und dessen asynchrone, transportunabhängige Command-Architektur entwickelt wurde.
+Das Ziel ist keine Kopie von FuncInvoke, Dependency Injector, FastAPI oder Starlette, sondern eine eigenständige, moderne, astronomisch benannte, typisierte Invocation-/Execution-Library mit eigener Dependency Engine und effizienter asynchroner, transportunabhängiger Architektur.
 
-**Sobald der Auftraggeber den Root-Pfad bereitgestellt hat, analysiere beide lokalen Forks ausschließlich lesend, erstelle den neuen Projektordner und beginne mit der eigenständigen Implementierung. Wenn der Pfad noch fehlt, frage zuerst danach.**
+**Prüfe jetzt den angegebenen Windows-Root-Pfad. Analysiere die vier lokalen Referenz-Checkouts ausschließlich lesend, wähle den astronomisch inspirierten Bibliotheksnamen, erstelle den neuen Projektordner und beginne mit der eigenständigen Implementierung. Wenn der Pfad in deiner Umgebung nicht erreichbar ist, frage zuerst nach einem zugänglichen Pfad.**

@@ -4,14 +4,101 @@
 
 Handle als Senior Python Software Architect und Backend Engineer mit besonderer Expertise in Dependency Injection, asyncio, AnyIO, Concurrency, Type Safety und Resource Lifecycle Management.
 
-## Projekt
+## Projekt und lokaler Arbeitsbereich
 
-- Zielrepository: https://github.com/taurino-foundation/funcinvoke
-- Architekturreferenz: https://github.com/ets-labs/python-dependency-injector/tree/master/src/dependency_injector
+Der Auftraggeber wird dir einen absoluten lokalen Root-Pfad übergeben. Dieser Root-Pfad enthält bereits zwei lokale Forks/Checkouts:
+
+- FuncInvoke als Referenz für die vorhandene Funktionalität, öffentliche API, Tests und Projektphilosophie: https://github.com/taurino-foundation/funcinvoke/tree/main
+- Python Dependency Injector als reine Architektur- und Implementierungsreferenz: https://github.com/ets-labs/python-dependency-injector
+
+**Beide vorhandenen Forks stehen ausschließlich zum Lesen, Verstehen und Vergleichen zur Verfügung. Keiner der beiden Forks ist das Zielrepository.**
+
+Wenn dir der Root-Pfad noch nicht mitgeteilt wurde, frage den Auftraggeber danach, bevor du lokale Änderungen vornimmst. Verwende nicht eigenmächtig dein aktuelles Arbeitsverzeichnis als Ziel. Prüfe, dass der Root-Pfad und die beiden Referenz-Forks tatsächlich vorhanden sind, und identifiziere sie anhand ihrer Inhalte und gegebenenfalls Git-Metadaten.
+
+### Phase 0: Neues eigenständiges Projekt erstellen
+
+Erstelle im übergebenen Root-Verzeichnis einen neuen, professionell benannten Projektordner als Geschwisterverzeichnis der beiden vorhandenen Forks. Der empfohlene Name ist **funcinvoke-next**; ein anderer eindeutiger, passender Name ist zulässig, sofern das Ziel dadurch klar identifizierbar bleibt.
+
+Beispiel für die erwartete Anordnung:
+
+```text
+<vom Auftraggeber übergebener Root-Pfad>/
+├── funcinvoke/                     # READ ONLY: existing reference fork
+├── python-dependency-injector/    # READ ONLY: existing reference fork
+└── funcinvoke-next/                # NEW: independent implementation
+```
+
+Die tatsächlichen Namen der vorhandenen Forks können abweichen; erkenne sie anhand ihrer Projektstruktur und Git-Informationen. Der neue Zielordner muss vom Agent selbst erstellt werden, darf nicht in einem Referenz-Fork liegen und darf keine vorhandenen Inhalte überschreiben.
+
+**Arbeitsregeln:**
+
+- Alle Schreiboperationen, neu erstellten Dateien, virtuellen Umgebungen, Lockfiles, Build-Artefakte, Test-Caches und Dokumentationen gehören ausschließlich in das neue Projektverzeichnis.
+- Die Referenz-Forks bleiben vollständig unverändert, einschließlich Git-Index, Git-Konfiguration, Branches, uncommitteter Änderungen, Lockfiles und unversionierter Dateien.
+- Führe in den Referenz-Forks keine Formatierung, Installation, Builds, Testläufe mit Schreibseiteneffekten, Git-Checkout, Pull, Commit, Reset, Clean oder andere verändernde Befehle aus.
+- Verwende die lokalen Referenz-Forks nur für Read-only-Analyse. Installiere oder importiere die Forks nicht als Runtime-Abhängigkeiten des neuen Projekts. Nutze keine Symlinks zu ihren Source-Modulen.
+- Erstelle den neuen Source-Code, die neue Architektur und die Tests eigenständig; kopiere nicht einfach einen Fork in den Zielordner oder übernehme dessen Git-Historie.
+- Wenn der geplante Zielordner bereits existiert, überschreibe ihn nicht. Wähle einen anderen eindeutigen neuen Ordner oder frage bei notwendiger Klärung den Auftraggeber.
+- Überprüfe, dass alle Zielpfade innerhalb des neu erstellten Projektordners liegen und nicht über Symlinks in die Referenz-Forks führen.
+- Erfasse vor und nach der Bearbeitung den lesbaren Git-/Dateistand beider Referenz-Forks und dokumentiere, dass sie unverändert geblieben sind.
+
+Das neue Projekt soll ein eigenständiges installierbares Python-Framework bzw. eine Library für typisierte, transportunabhängige Command-Ausführung sein. Der Ordnername kann funcinvoke-next lauten, während der öffentliche Python-Paketname `funcinvoke` und die Distribution `funcinvoke` bleiben, um die bisherige Developer Experience zu bewahren. Veröffentliche die Distribution nicht ohne Freigabe und verwende für lokale Tests eine isolierte Umgebung, um Namenskonflikte mit dem Referenzprojekt zu vermeiden.
+
+Baue eine professionelle, moderne src-layout-Projektstruktur von Grund auf auf. Orientiere dich fachlich an folgender Struktur; passe sie bei nachvollziehbaren Architekturentscheidungen an:
+
+```text
+funcinvoke-next/
+├── pyproject.toml
+├── uv.lock
+├── README.md
+├── CHANGELOG.md
+├── LICENSE
+├── .gitignore
+├── .python-version
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── src/
+│   └── funcinvoke/
+│       ├── __init__.py
+│       ├── command_registry.py
+│       ├── commands/
+│       ├── dependencies/
+│       ├── execution/
+│       ├── exceptions/
+│       ├── validation/
+│       ├── protocol/
+│       ├── background.py
+│       ├── concurrency.py
+│       ├── datastructures.py
+│       ├── _compat.py
+│       ├── _utils.py
+│       └── py.typed
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   ├── compatibility/
+│   └── concurrency/
+├── examples/
+│   ├── basic/
+│   ├── dependency_injection/
+│   ├── multiprocessing/
+│   └── javascript/
+├── docs/
+│   ├── architecture/
+│   ├── api/
+│   └── adr/
+└── scripts/
+```
+
+- Erstelle eine vollständig eigenständige pyproject.toml mit Build-System, Paket-Metadaten, Runtime- und Development-Abhängigkeiten, optionalen Extras, Ruff, Pyright, pytest, Coverage und uv.
+- Erzeuge das Lockfile für das neue Projekt selbst. Lege Lizenzinformationen entsprechend den Vorgaben des Auftraggebers bzw. der Lizenz des ursprünglichen FuncInvoke-Projekts an; erfinde keine Rechteeinräumung und beachte gegebenenfalls notwendige Hinweise und Attributionen.
+- Implementiere sinnvolle öffentliche Re-Exports und ein stabiles, dokumentiertes API. Vermeide leere oder unnötige Module, unnötig tiefe Verzeichnisebenen und ein Monolith-Design.
+- Richte automatisierte CI-Checks, getrennte Tests, Typprüfung, Paket-Build und nachvollziehbare Architektur-Dokumentation ein.
+- Alle weiteren Phasen dieses Auftrags beziehen sich ausschließlich auf das neue unabhängige Projekt. Formulierungen wie "bestehende API erhalten", "Tests erhalten", "README aktualisieren" oder "Module auslagern" bedeuten, das entsprechende Verhalten und die Qualitätsanforderungen im neuen Projekt neu umzusetzen; niemals die vorhandenen Forks zu verändern.
 
 ## Hauptaufgabe
 
-Entwickle innerhalb von FuncInvoke eine eigenständige, leichtgewichtige, typisierte und Async-first Dependency Injection Engine.
+Entwickle im neu erstellten, eigenständigen FuncInvoke-Projekt eine leichtgewichtige, typisierte und Async-first Dependency Injection und Execution Engine.
 
 Analysiere Dependency Injector als konzeptionelle Referenz, implementiere die benötigten Mechanismen jedoch eigenständig innerhalb von FuncInvoke.
 
@@ -38,12 +125,12 @@ Führe die Implementierung tatsächlich durch. Erstelle nicht lediglich einen Pl
 - Ändere das IPC-Protokoll gezielt entsprechend dem neuen Command- und JavaScript-Fehlervertrag in Phase 10c. Erhalte ansonsten die bisherige Semantik und dokumentiere die Migration.
 - Integriere keine HTTP- oder WebSocket-Frameworks. FastAPI dient ausschließlich als konzeptionelle Referenz für typisierte, deklarative APIs und darf nicht als Abhängigkeit installiert werden.
 - Nutze Standard-Python-Type-Hints als primäre Quelle für API-Typisierung, Command-Validierung, Dependency-Deklarationen und generierte Schemas. Vermeide redundante Deklarationen und den Verlust statischer Typinformationen.
-- Beachte sämtliche vorhandenen AGENTS.md-Anweisungen.
-- Überschreibe keine fremden oder ungesicherten Änderungen.
+- Beachte die für den neuen Arbeitsbereich geltenden AGENTS.md-Anweisungen. Anweisungen in den Referenz-Forks dienen dem Verständnis ihres Designs und berechtigen nicht zu Änderungen an ihnen.
+- Überschreibe keine fremden oder ungesicherten Änderungen. Beide lokalen Referenz-Forks sind strikt read-only; der einzige Schreibbereich ist das neue Projekt.
 
-## Phase 1: Repository analysieren
+## Phase 1: Referenz-Forks analysieren
 
-Lies den vollständigen relevanten Quellcode, die Tests, pyproject.toml und die vorhandene Dokumentation.
+Lies den vollständigen relevanten Quellcode, die Tests, pyproject.toml und die vorhandene Dokumentation beider lokaler Forks ausschließlich lesend. Analysiere insbesondere die vorhandene API und das durch Tests überprüfte Verhalten von FuncInvoke sowie die nützlichen Architekturmuster von Dependency Injector. Entwickle auf dieser Grundlage die neuen Module im separaten neu erstellten Projekt.
 
 Analysiere insbesondere:
 
@@ -63,9 +150,9 @@ Identifiziere vorhandene Fehler, Architekturgrenzen, Nebenwirkungen und Kompatib
 
 Erstelle einen konkreten Implementierungsplan und führe ihn anschließend eigenständig aus.
 
-## Phase 2: Dependency-Subsystem auslagern
+## Phase 2: Eigenständiges Dependency-Subsystem aufbauen
 
-Trenne die Dependency Injection Engine von der Command Registry.
+Implementiere die Dependency Injection Engine im neuen Projekt getrennt von der Command Registry.
 
 Orientiere dich an folgender Zielstruktur:
 
@@ -104,7 +191,7 @@ Behebe den bekannten Fehler bei der Auflösung eines registrierten Singleton-Wer
 
 ### Verbindliche Code- und Dokumentationsstandards
 
-Das 300-Zeilen-Limit gilt für **jede** handgeschriebene Python-Datei, einschließlich bereits vorhandener großer Module wie command_registry.py, Tests und Beispielen. Die einzige handgeschriebene Ausnahme ist `src/funcinvoke/_utils.py`; dort dürfen fachübergreifende Hilfsfunktionen ohne Zeilenlimit gebündelt werden. Prüfe die physische Zeilenzahl nach der Formatierung; Kommentare und Leerzeilen dürfen nicht entfernt werden, um das Limit künstlich einzuhalten.
+Das 300-Zeilen-Limit gilt für **jede** handgeschriebene Python-Datei des neuen Projekts, einschließlich funktionaler Nachbildungen großer Referenzmodule wie command_registry.py, Tests und Beispielen. Das Limit ist keine Aufforderung, Referenz-Forks zu verändern. Die einzige handgeschriebene Ausnahme ist `src/funcinvoke/_utils.py`; dort dürfen fachübergreifende Hilfsfunktionen ohne Zeilenlimit gebündelt werden. Prüfe die physische Zeilenzahl nach der Formatierung; Kommentare und Leerzeilen dürfen nicht entfernt werden, um das Limit künstlich einzuhalten.
 
 `_utils.py` ist kein Sammelort für beliebige Geschäftslogik, Registry-Zustände, Provider-Lifecycles oder Executor-Implementierungen zur Umgehung des Limits. Jede Hilfsfunktion muss einen klaren, dokumentierten Zweck haben, typisiert und eigenständig testbar sein. Gruppiere zusammengehörige Hilfsfunktionen durch sinnvolle englische Abschnittskommentare.
 
@@ -893,7 +980,7 @@ Gib dabei keine sensitiven Ressourceninhalte, Secrets oder internen Zugangsdaten
 
 ## Phase 12: Tests
 
-Erhalte alle bestehenden Tests.
+Übertrage die durch die bisherigen FuncInvoke-Tests abgedeckten Verhaltensanforderungen in eigenständig erstellte Regressionstests im neuen Projekt. Alle weiterhin gültigen Anforderungen der Referenz-Test-Suite müssen abgedeckt sein; dokumentiere bewusst geänderte Verträge, insbesondere das neue Command-Protokoll. Ändere oder lösche keine Tests im Referenz-Fork.
 
 Erstelle zusätzliche Unit- und Integrationstests für:
 
@@ -988,7 +1075,7 @@ Behebe Fehler in der Implementierung, statt Tests oder Sicherheitsanforderungen 
 
 ## Phase 13: Qualitätssicherung
 
-Führe die vorhandenen Projektprüfungen aus:
+Führe ausschließlich im neu erstellten Projekt die folgenden Projektprüfungen aus:
 
 ```bash
 uv sync
@@ -1026,7 +1113,7 @@ Dokumentiere Prüfungen, die aufgrund fehlender lokaler Umgebungen nicht ausgef�
 
 ## Phase 14: Dokumentation
 
-Aktualisiere:
+Erstelle bzw. vervollständige ausschließlich im neuen Projekt:
 
 - README.md
 - CHANGELOG.md
@@ -1084,6 +1171,8 @@ Die Aufgabe ist erst abgeschlossen, wenn:
 17. Der neue kanonische Command-Vertrag method/result_id/error_id/args in beiden Pydantic-Majors funktioniert und die Legacy-Migration dokumentiert ist.
 18. Command-Fehler als strukturierte, JSON-/MessagePack-kompatible JavaScript-Error-Daten übermittelt werden und ein Transportadapter nachweisbar daraus echte JS-Errors zur Promise-Ablehnung erzeugen kann.
 19. Der JS-/TS-Referenzadapter native und fachliche Error-Klassen, sichere Causes, AggregateError, Runtime-Type-Guards, unknown-Catch-Variablen und einen korrekten Promise-/Callback-Lifecycle unterstützt; die tatsächlich getesteten Runtimes sind dokumentiert.
+20. Ein neues, eigenständiges, professionell strukturiertes und installierbares FuncInvoke-Projekt in einem neu erstellten Geschwisterordner innerhalb des übergebenen Root-Pfades entstanden ist.
+21. Beide Referenz-Forks unverändert geblieben sind und ausschließlich zum Lesen, Verstehen und Vergleichen genutzt wurden. Keine Runtime-Abhängigkeit, Symlinks oder Build-Abhängigkeit von diesen lokalen Forks besteht.
 
 Arbeite iterativ und behebe gefundene Probleme eigenständig.
 
@@ -1097,7 +1186,8 @@ Erstelle abschließend einen technischen Bericht über:
 
 - Implementierte Funktionen
 - Architekturentscheidungen
-- Geänderte Dateien
+- Absoluter Pfad und vollständige Struktur des neu erstellten Projekts
+- Neu erstellte Dateien und Bestätigung des unveränderten Zustands beider Referenz-Forks
 - API-Erweiterungen
 - Testergebnisse
 - Code Coverage
@@ -1111,4 +1201,4 @@ Erstelle abschließend einen technischen Bericht über:
 
 Das Ziel ist keine Kopie von Dependency Injector, sondern eine eigenständige, hochwertige Dependency Injection Engine, die speziell für FuncInvoke und dessen asynchrone, transportunabhängige Command-Architektur entwickelt wurde.
 
-**Beginne jetzt mit der Analyse und anschließenden Implementierung.**
+**Sobald der Auftraggeber den Root-Pfad bereitgestellt hat, analysiere beide lokalen Forks ausschließlich lesend, erstelle den neuen Projektordner und beginne mit der eigenständigen Implementierung. Wenn der Pfad noch fehlt, frage zuerst danach.**

@@ -24,7 +24,7 @@ Führe die Implementierung tatsächlich durch. Erstelle nicht lediglich einen Pl
 - Kopiere keine vollständigen Implementierungen.
 - Implementiere sämtliche DI-Mechanismen eigenständig in Python.
 - Verwende bevorzugt die Python-Standardbibliothek und bereits vorhandene Projektabhängigkeiten. Die ausdrücklich gewünschten Bibliotheken annotated-doc sowie optionale Integrationen für uvloop und Trio sind zulässig; zusätzliche Abhängigkeiten sind zu begründen.
-- Jede handgeschriebene Python-Codedatei darf maximal 300 physische Zeilen enthalten, einschließlich Leerzeilen, Kommentaren und Docstrings. Das gilt auch für bestehende Module, neue Module, Tests, Beispiele und Python-Skripte. Automatisch erzeugte oder fremde Dateien sind ausgenommen.
+- Jede handgeschriebene Python-Codedatei darf maximal 300 physische Zeilen enthalten, einschließlich Leerzeilen, Kommentaren und Docstrings. Das gilt auch für bestehende Module, neue Module, Tests, Beispiele und Python-Skripte. Einzige handgeschriebene Ausnahme ist src/funcinvoke/_utils.py: Diese Datei darf unbegrenzt viele Zeilen für allgemeine Hilfsfunktionen enthalten. Automatisch erzeugte oder fremde Dateien sind ausgenommen.
 - Dokumentiere die Funktionalität des gesamten Codes auf Englisch: verständliche Docstrings, aussagekräftige englische Kommentare für nicht offensichtliche Logik und typisierte API-Dokumentation nach dem Vorbild von FastAPI mit `from annotated_doc import Doc`.
 - Unterstütze asyncio, AnyIO (asyncio- und Trio-Backend), uvloop auf unterstützten Plattformen sowie echte prozessbasierte Ausführung mit der Standardbibliothek multiprocessing. Verwende keine globale Event-Loop- oder Multiprocessing-Konfiguration.
 - Gestalte FuncInvoke als erweiterbare Ausführungsschicht für komplexe Anwendungen, ohne eine bestimmte Systemarchitektur, ein Transportprotokoll oder ein DI-Framework zu erzwingen.
@@ -35,7 +35,7 @@ Führe die Implementierung tatsächlich durch. Erstelle nicht lediglich einen Pl
 - Erzwinge weder ein Upgrade von Pydantic v1 auf v2 noch ein Downgrade von v2 auf v1. Installiere nicht beide Major-Versionen gleichzeitig.
 - Erhalte die Transportunabhängigkeit von FuncInvoke.
 - Erhalte bestehende öffentliche APIs und deren Semantik.
-- Verändere nicht unnötig das bestehende IPC-Protokoll.
+- Ändere das IPC-Protokoll gezielt entsprechend dem neuen Command- und JavaScript-Fehlervertrag in Phase 10c. Erhalte ansonsten die bisherige Semantik und dokumentiere die Migration.
 - Integriere keine HTTP- oder WebSocket-Frameworks. FastAPI dient ausschließlich als konzeptionelle Referenz für typisierte, deklarative APIs und darf nicht als Abhängigkeit installiert werden.
 - Nutze Standard-Python-Type-Hints als primäre Quelle für API-Typisierung, Command-Validierung, Dependency-Deklarationen und generierte Schemas. Vermeide redundante Deklarationen und den Verlust statischer Typinformationen.
 - Beachte sämtliche vorhandenen AGENTS.md-Anweisungen.
@@ -104,13 +104,17 @@ Behebe den bekannten Fehler bei der Auflösung eines registrierten Singleton-Wer
 
 ### Verbindliche Code- und Dokumentationsstandards
 
-Das 300-Zeilen-Limit gilt für **jede** handgeschriebene Python-Datei, einschließlich bereits vorhandener großer Module wie command_registry.py, Tests und Beispielen. Prüfe die physische Zeilenzahl nach der Formatierung; Kommentare und Leerzeilen dürfen nicht entfernt werden, um das Limit künstlich einzuhalten.
+Das 300-Zeilen-Limit gilt für **jede** handgeschriebene Python-Datei, einschließlich bereits vorhandener großer Module wie command_registry.py, Tests und Beispielen. Die einzige handgeschriebene Ausnahme ist `src/funcinvoke/_utils.py`; dort dürfen fachübergreifende Hilfsfunktionen ohne Zeilenlimit gebündelt werden. Prüfe die physische Zeilenzahl nach der Formatierung; Kommentare und Leerzeilen dürfen nicht entfernt werden, um das Limit künstlich einzuhalten.
+
+`_utils.py` ist kein Sammelort für beliebige Geschäftslogik, Registry-Zustände, Provider-Lifecycles oder Executor-Implementierungen zur Umgehung des Limits. Jede Hilfsfunktion muss einen klaren, dokumentierten Zweck haben, typisiert und eigenständig testbar sein. Gruppiere zusammengehörige Hilfsfunktionen durch sinnvolle englische Abschnittskommentare.
+
+Alle handgeschriebenen Funktionen, Methoden und Klassen müssen einen klaren englischen Kommentar bzw. Docstring über ihre Aufgabe besitzen, auch in `_utils.py`. Kommentiere zusätzlich relevante Algorithmusschritte, Entscheidungen und nicht offensichtliche Zusammenhänge. Vermeide ausschließlich mechanische Kommentare, die nur die unmittelbar ersichtliche Syntax wiederholen.
 
 - Teile große Module entlang fachlicher Verantwortlichkeiten auf, nicht anhand willkürlicher Zeilenblöcke.
 - Nutze kleine, kohäsive Module und stabile öffentliche Re-Exports zur Abwärtskompatibilität.
 - Vermeide Code-Duplikation, unnötige Abstraktionen, Ein-Zeilen-Tricks, überlange Zeilen und Dateisplitting ohne fachlichen Grund.
-- Erstelle einen automatischen, reproduzierbaren Zeilenlimit-Check und integriere ihn in CI. Jede Überschreitung muss den Check fehlschlagen lassen.
-- Schreibe englische Modul-, Klassen- und Funktions-Docstrings für jede handgeschriebene funktionale Einheit, einschließlich Tests, sofern ihr Zweck nicht durch eine übergeordnete Dokumentation klar ist.
+- Erstelle einen automatischen, reproduzierbaren Zeilenlimit-Check und integriere ihn in CI. Jede Überschreitung außerhalb der expliziten _utils.py-Ausnahme muss den Check fehlschlagen lassen.
+- Schreibe englische Modul-, Klassen- und Funktions-Docstrings für jede handgeschriebene funktionale Einheit, einschließlich Hilfsfunktionen und Tests. Jede Einheit muss eine klar dokumentierte Aufgabe haben.
 - Kommentiere nicht offensichtliche Abläufe, Entscheidungen, Invarianten, Concurrency-Mechanismen, Ownership, Cleanup- und Fehlerpfade auf Englisch. Vermeide Kommentare, die nur die unmittelbar sichtbare Syntax wiederholen.
 - Dokumentiere die öffentlichen Parameter, Rückgabewerte und relevanten Attribute mit `Annotated[..., Doc("...")]`. Nutze aussagekräftige englische Beschreibungen, wie sie bei FastAPI üblich sind. `annotated-doc` ist dafür eine ausdrücklich erlaubte, typisierte Abhängigkeit.
 - Die Dokumentation muss auch Einschränkungen, Lifetimes, Ausnahmen, Seiteneffekte, Thread-/Process-/Backend-Affinität und Cancellation-Verhalten erklären, sofern diese für die konkrete Funktion relevant sind.
@@ -522,7 +526,7 @@ Erhalte:
 - Lifecycle Hooks
 - Tracing
 - MessagePack Serialization
-- Bestehendes Response- und Error-Format
+- Bestehende Response-Hülle mit dem neuen JavaScript-kompatiblen Error-Objekt gemäß Phase 10c
 
 Injizierte Parameter dürfen niemals durch externe Payloads ersetzt oder manipuliert werden.
 
@@ -562,13 +566,13 @@ Orientiere dich an diesen API-Unterschieden:
 
 Erhalte für beide Versionen die bestehende FuncInvoke-Semantik:
 
-- Strikte Validierung der InvokeRequest-Hülle, insbesondere UInt32-Callback-IDs ohne ungewollte Typkonvertierung.
+- Strikte Validierung der InvokeRequest-Hülle, insbesondere UInt32-Werte result_id und error_id ohne ungewollte Typkonvertierung; Legacy-Felder nach der Migrationsregel in Phase 10c.
 - Ablehnung zusätzlicher und injizierter Parameter im Command-Payload.
 - Unterstützung von snake_case und camelCase bei gleichzeitiger Ablehnung doppelter Alias-Angaben.
 - Unterscheidung zwischen fehlenden Pflichtfeldern, Optional-Typen ohne Default und explizitem None.
 - Erhalt von Feldconstraints, Default-Werten und non-DI-Annotated-Metadaten.
 - Sichere, einheitliche strukturierte Validierungsfehler ohne Roh-Payloads, sensible Eingaben oder nicht JSON-serialisierbare Fehlerdetails.
-- JSON-kompatible Rückgabewerte und unverändertes MessagePack-Response-Format.
+- JSON-kompatible Rückgabewerte und unveränderte MessagePack-Response-Hülle mit JavaScript-kompatiblen Fehlerdaten gemäß Phase 10c.
 - Ein klares Verhalten bei nicht unterstützten oder nicht serialisierbaren Rückgabewerten.
 
 Implementiere kompatible Äquivalente für v2-spezifische Funktionen wie `JsonValue`, `AliasChoices` und strikte Feldvalidierung. Nutze unter v1 ausdrücklich die geeigneten v1-Validierungsmechanismen, statt lediglich Imports umzubenennen.
@@ -672,6 +676,196 @@ Eine dokumentierte, versionsübergreifende Command-Schema-API ist erwünscht; ei
 
 Referenz für das Type-First-Konzept: FastAPI – Python Types Intro (https://fastapi.tiangolo.com/python-types/). Nutze Standard-Python-Mechanismen eigenständig.
 
+### Phase 10c: Command Protocol und JavaScript-Error-Vertrag
+
+Überarbeite die öffentliche Command-Protokollbenennung. Der kanonische Vertrag soll folgende Namen verwenden:
+
+| Bisher | Neu | Bedeutung |
+|---|---|---|
+| cmd | method | Name der registrierten Python-Methode bzw. des Commands |
+| callback | result_id | Identifikator für das erfolgreiche Ergebnis |
+| error | error_id | Identifikator für die Ablehnung bzw. den Fehler |
+| payload | args | Argumente für den Command |
+
+`args` bezeichnet weiterhin die benannten, validierbaren Command-Argumente als JSON-Objekt oder null; keine automatische Einführung positionsbasierter Parameter. Behalte das optionale `options`-Feld bei.
+
+Beispiel für einen kanonischen Request:
+
+```json
+{
+  "method": "find_users",
+  "result_id": 1,
+  "error_id": 2,
+  "args": {
+    "limit": 20
+  },
+  "options": null
+}
+```
+
+- Passe InvokeRequest, CommandRegistry.dispatch(), interne Variablennamen, öffentliche Beispiele, Type Hints, Schema-Generierung, Dokumentation und relevante Tests an.
+- Verwende method, result_id, error_id und args konsistent als kanonische öffentliche Namen. Die Identifikatoren bleiben streng validierte unsigned 32-bit Integer; insbesondere bool, Strings und Floats dürfen nicht versehentlich als IDs akzeptiert werden.
+- Die Argumente bleiben von Dependencies, Kontexten, Dateien und anderen internen Injections getrennt. Unbekannte oder manipulierte Parameter sind abzulehnen.
+- Erhalte das bestehende Response-Envelope mit ok und data, sofern keine zwingende, dokumentierte Architekturentscheidung eine Erweiterung erfordert. Die Zuordnung zu result_id oder error_id bleibt Verantwortung des Transportadapters; verdopple die IDs nicht unnötig in der Response.
+- Biete zur Migration eine explizit dokumentierte Legacy-Eingabekompatibilität für cmd, callback, error und payload an. Gib bei der regulären Serialisierung ausschließlich die neuen kanonischen Feldnamen aus.
+- Lehne gleichzeitige Angabe alter und neuer Feldnamen für dasselbe Feld eindeutig ab, statt stillschweigend einen Wert zu bevorzugen. Prüfe dies unter Pydantic v1 und v2.
+- Erhalte vorhandene öffentliche Python-Importpfade und, soweit mit dem neuen Vertrag vereinbar, bestehende Aufrufmöglichkeiten. Dokumentiere Deprecations und notwendige Änderungen des Host-Adapters.
+- Der vorherige Wunsch nach IPC-Abwärtskompatibilität darf die ausdrücklich verlangte neue kanonische Benennung nicht verhindern.
+
+#### JavaScript-kompatibles Error-Objekt
+
+Wenn ein registrierter Command fehlschlägt, soll die Fehlerantwort ein serialisierbares Objekt entsprechend der Form eines JavaScript Error transportieren, damit JavaScript daraus einen tatsächlichen Error erstellen und ein Promise damit ablehnen kann.
+
+Definiere ein typisiertes Fehlerdatenmodell, beispielsweise `InvokeErrorData`, als Teil des zentralen Exception-Vertrags. Es muss unter Pydantic v1 und v2 funktionieren und folgende stabilen Eigenschaften besitzen:
+
+- name: stabiler, JavaScript-kompatibler Error-Name, z. B. "ValidationError", "DependencyError" oder "ExecutionError".
+- message: verständliche, öffentlich freigebbare englische Fehlermeldung.
+- code: stabiler maschinenlesbarer FuncInvoke-Fehlercode.
+- details: optionale, sichere JSON-kompatible Zusatzinformationen oder null.
+- cause: optional eine begrenzte, ausdrücklich freigegebene und JSON-kompatible Beschreibung der Ursache oder ein verschachteltes Error-Datenobjekt. Rekonstruiere strukturierte Ursachen als echte JavaScript-Errors und übergib sie über die native Error-Constructor-Option.
+- errors: optional eine begrenzte Liste strukturierter Error-Daten für tatsächlich mehrere unabhängige Fehler, etwa aus ExceptionGroup.
+- stack: nicht Bestandteil des verpflichtenden Wire-Vertrags. Der JavaScript-Error erhält einen lokalen Stack vom JavaScript-Engine-Constructor; sichere Remote-Diagnose nur ausdrücklich freigeben, separat kennzeichnen und niemals ungefilterte Python-Tracebacks oder vertrauliche Informationen standardmäßig übermitteln.
+
+Erhalte die bisherigen CommandErrorCode-Werte. Führe neue Werte nur additiv und dokumentiert ein, sofern eine bestehende Kategorie nicht ausreicht. Definiere die Abbildung von FuncInvokeError-Unterklassen auf JavaScript-Error-Namen und Fehlercodes zentral.
+
+Beispiel einer erfolgreichen Response:
+
+```json
+{
+  "ok": true,
+  "data": {"users": []}
+}
+```
+
+Beispiel einer fehlgeschlagenen Response:
+
+```json
+{
+  "ok": false,
+  "data": {
+    "name": "ValidationError",
+    "message": "Command argument validation failed.",
+    "code": "VALIDATION_ERROR",
+    "details": null
+  }
+}
+```
+
+Ein JavaScript Error ist eine JavaScript-Laufzeitinstanz und kann nicht als solche über JSON oder MessagePack gesendet werden. FuncInvoke muss daher deren strukturierte Daten liefern. Der JavaScript-Transportadapter rekonstruiert daraus einen echten Error und lehnt das passende Promise anhand von error_id ab.
+
+#### Native ECMAScript-Error-Semantik und TypeScript
+
+Orientiere dich an der Standardklasse Error aus ECMAScript und den bereitgestellten Referenzen MDN Error und TypeScript Error Handling. Verwende keine bloßen Strings oder Plain Objects als reguläre Promise-Rejection-Gründe.
+
+- Erzeuge echte Error-Instanzen über `new Error(message, options)` bzw. geeignete native oder anwendungsspezifische Error-Unterklassen. `name`, `message`, `cause`, der native Prototype und `toString()` sollen wie bei regulären JavaScript-Errors funktionieren.
+- Definiere eine erweiterbare, fest erlaubte Zuordnung zwischen vertrauenswürdigen FuncInvoke-Fehlerkategorien und JS-Error-Klassen. Nutze bei fachlich passenden Fällen native Typen wie TypeError oder RangeError; für Dependency-, Command-Validation-, Lifecycle- oder Execution-Fehler eigene Klassen, die von Error bzw. einer gemeinsamen InvokeError-Basis erben. Erzeuge ReferenceError, SyntaxError, URIError oder andere Built-ins nur dann, wenn der konkrete Fehler tatsächlich ihrer JS-Semantik entspricht.
+- Name allein darf nicht mit einem echten Error-Typ verwechselt werden. Ein Error mit name="ValidationError" ist nur dann `instanceof ValidationError`, wenn er tatsächlich mit der entsprechenden Klasse konstruiert wurde.
+- Verwende eine statische Allowlist oder explizit vom Entwickler registrierte Error-Factories. Rufe niemals dynamisch beliebige Konstruktoren anhand externer Namen via eval oder globalThis[name] auf.
+- Unbekannte Fehlercodes oder -namen benötigen einen sicheren Fallback zu InvokeError oder Error. Keine unkontrollierte Prototype-Manipulation, keine Übernahme beliebiger Payload-Attribute und kein ungezieltes Object.assign von Remote-Daten.
+- Klienten sollen anhand stabiler code-Werte, eigener Error-Unterklassen und strukturierter causes unterscheiden können, nicht durch Parsen von message.
+- Erhalte relevante sichere Ursachen über `super(message, { cause })` bei Custom Error-Klassen. Wenn kein cause vorhanden ist, soll keine künstliche Ursache gesetzt werden. Verschachtelte Ursachen rekursiv und nur nach Runtime-Validierung rekonstruieren.
+- Übersetze echte ExceptionGroup-Fehler aus Python in ein natives JavaScript AggregateError, sofern die Zielruntime es unterstützt. Rekonstruiere die einzelnen Fehler in `errors`, erhalte die Gruppierung und nutze einen dokumentierten sicheren Fallback, falls AggregateError nicht verfügbar ist.
+- Begrenze Tiefe, Anzahl und Größe von causes/errors und validiere rekursive Daten, damit fehlerhafte oder bösartige Antworten keine unkontrollierte Rekursion oder Ressourcenerschöpfung auslösen.
+- Nicht standardisierte Eigenschaften wie stack, Error.captureStackTrace, Error.prepareStackTrace, fileName, lineNumber und columnNumber dürfen nicht für Korrektheit oder Interoperabilität erforderlich sein. Nutze sie nur optional per Feature Detection.
+- Nutze `Error.isError()` optional, sofern in der jeweiligen Runtime verfügbar, als native Fehlererkennung, insbesondere realmübergreifend. Verwende sonst eine dokumentierte Alternative wie `instanceof Error`, deren Grenzen bei Cross-Realm-Objekten zu berücksichtigen sind. Erfordere keine brandneue Browser- oder Node-Version allein dafür.
+- Unterscheide JSON-/MessagePack-Serialisierung von structuredClone/postMessage. Selbst wenn eine Runtime Error-Objekte klonen kann, transportiert der FuncInvoke-Wire-Vertrag explizite Datenfelder; verlass dich nicht darauf, dass benutzerdefinierte Error-Unterklassen, Prototypes und Zusatzfelder bei jedem Klonverfahren erhalten bleiben.
+- Bei TypeScript müssen catch-Variablen als unknown behandelt und vor Zugriff auf Eigenschaften über `instanceof`, Type Guards oder Assertion Functions eingegrenzt werden. Keine pauschalen any-Casts als Ersatz für Runtime-Prüfung.
+- Definiere TypeScript-Interfaces bzw. Typ-Aliase für das rekursive Error-Datenmodell, den Request sowie eine diskriminierte Response-Union mit ok: true und ok: false. Implementiere Type Guards für unbekannte Wire-Daten. TypeScript-Typen allein validieren keine empfangene Nachricht.
+- Das Referenzbeispiel soll auch unbekannte oder fehlerhaft formatierte Fehlerantworten als echten, sicheren Error behandeln, ohne vertrauliche fremde Daten zu veröffentlichen.
+- Verwende moderne JS-/TS-Targets, die Error-Subclassing und ErrorOptions zuverlässig unterstützen, oder dokumentiere eine bewusst kompatible Alternative. Ein Error.cause-Polyfill oder ein Framework soll nicht unnötig vorgeschrieben werden.
+- Ein Promise<T> beschreibt in TypeScript nur den Erfolgswert; Rejections sind nicht durch einen zweiten Standardtyp für Promise typisiert. Zeige deshalb explizite Type Guards im catch-Zweig.
+
+Beispiel für einen möglichen typisierten Referenzadapter (der konkrete Runtime-Validator und die erlaubte Error-Klassen-Zuordnung sind vollständig umzusetzen):
+
+```typescript
+type JsonValue =
+  | null
+  | boolean
+  | number
+  | string
+  | JsonValue[]
+  | { [key: string]: JsonValue };
+
+interface InvokeErrorData {
+  name: string;
+  message: string;
+  code: string;
+  details: JsonValue;
+  cause?: InvokeErrorData | JsonValue;
+  errors?: InvokeErrorData[];
+}
+
+type InvokeResponse<T> =
+  | { ok: true; data: T }
+  | { ok: false; data: InvokeErrorData };
+
+class InvokeError extends Error {
+  readonly code: string;
+  readonly details: JsonValue;
+
+  constructor(data: InvokeErrorData, options?: ErrorOptions) {
+    super(data.message, options);
+    this.name = data.name;
+    this.code = data.code;
+    this.details = data.details;
+  }
+}
+
+class DependencyError extends InvokeError {}
+class CommandValidationError extends InvokeError {}
+```
+
+Der Referenzadapter soll erst die empfangene Response validieren, dann mittels erlaubter Error-Factories eine konkrete Error-Instanz erzeugen und anschließend exakt das zugehörige Promise abschließen. Für sichere Ursachen übergibt die Factory ErrorOptions; bei mehreren Fehlern erzeugt sie AggregateError. Die leeren Beispiel-Unterklassen sind bei tatsächlicher Implementierung sinnvoll zu dokumentieren und zu testen.
+
+#### Promise- und Async/Await-Fehlerbehandlung
+
+- Zeige die Verwendung von try/catch, async/await und Promise.catch() mit tatsächlichen Error-Instanzen.
+- Verhindere unhandled rejections im eigenen Adapter. Starte keine unbeobachteten Tasks/Promises; Fehler dürfen nicht stillschweigend ignoriert werden.
+- Versprich keine automatische Behandlung aller später vom Anwendungsentwickler ignorierten Promise-Rejections; dokumentiere, dass der Aufrufer den Fehler bewusst behandeln muss.
+- Beende jedes ausstehende Promise höchstens einmal. Registriere eine sichere Paarung von result_id/error_id, entferne die zugehörigen Callback-Registrierungen bei Erfolg, Fehler, Timeout oder Abbruch und ignoriere bzw. diagnostiziere verspätete oder doppelte Responses.
+- Unterscheide Command-Fehler, lokale Transport-/Protokollfehler und Transportabbrüche. Ein Fehler während der Deserialisierung darf kein Promise unaufgelöst lassen oder einen fremden Callback auslösen.
+- Fehler, die am aktuellen Layer nicht zuverlässig behandelt werden können, sollen nach angemessener Diagnose erneut geworfen bzw. als Promise-Rejection weitergegeben werden. Verwende keine leeren catch-Blöcke und keine stillschweigenden Erfolgswerte als Fehlerersatz.
+- Stelle geeignete dokumentierte Hooks für Fehlerbeobachtung zur Verfügung, ohne standardmäßig vollständige Error-Inhalte, Ursachen oder sensible Payloads zu loggen.
+- Der JS-/TS-Referenzadapter bleibt framework- und transportunabhängig. Unterstütze Integration in Browser, WebView und serverseitige JavaScript-Runtimes. React Error Boundaries dürfen höchstens als optionales Anwendungsbeispiel dokumentiert werden; sie sind kein Ersatz für Promise-Fehlerbehandlung und keine FuncInvoke-Abhängigkeit.
+- Erstelle ausführbare, kleine JavaScript-/TypeScript-Beispiele und, soweit eine passende Runtime verfügbar ist, automatisierte Tests. Erzwinge für Installation und Nutzung des Python-Kerns weder Node.js noch eine JavaScript-Toolchain.
+- Dokumentiere alle neuen JS-/TS-APIs und Hilfsfunktionen auf Englisch; der 300-Zeilen-Standard soll auch für neu erstellte handgeschriebene JS-/TS-Referenzdateien gelten.
+
+Beispiel der Aufruferseite:
+
+```typescript
+try {
+  const result = await invoke<User[]>("find_users", { limit: 20 });
+  console.log(result);
+} catch (error: unknown) {
+  if (error instanceof DependencyError) {
+    console.error(error.code, error.message);
+  } else if (error instanceof InvokeError) {
+    console.error(error.code, error.message);
+  } else if (error instanceof Error) {
+    console.error(error.name, error.message);
+  } else {
+    throw error;
+  }
+}
+```
+
+Die Referenzimplementierung muss eine konkrete DependencyError-Instanz erzeugen, damit die erste Prüfung funktioniert. Verlasse dich nicht allein auf den String in name.
+
+Referenzen:
+
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AggregateError
+- https://www.w3schools.com/typescript/typescript_error_handling.php
+
+- Gib bei Command-Fehlern kein erfolgreiches Ergebnis mit eingebettetem Fehler zurück; ok muss false sein.
+- Der Transportadapter muss result_id und error_id korrekt zuordnen und Promise-Handler genau einmal abschließen.
+- Erwartete Fehler einer gültigen Anfrage werden als Error-Daten modelliert. Bei ungültiger Request-Hülle muss der Host-Adapter die Validierungsfehler behandeln; sind IDs nicht gültig oder nicht verfügbar, darf kein beliebiger Callback ausgelöst werden.
+- Implementiere robuste Fehlerübersetzung für CommandException, Validierungsfehler, Dependencies, Provider, Ressourcen, Executor, Multiprocessing, Timeout und SerializationError.
+- Sichere auch Fehlerantwort-Serialisierung gegen nicht serialisierbare Details ab. Der Error-Vertrag muss in JSON und MessagePack dieselben semantischen Feldwerte transportieren.
+- Behandle Abbruchsignale weiterhin getrennt. Wenn der Host eine Promise-Ablehnung für explizite Cancellation oder einen Timeout erzeugt, muss dies über einen dokumentierten, geeigneten Fehlercode erfolgen und darf reguläre Backend-Cancellation nicht verschlucken.
+- Ein Host-Adapter kann die Error-Daten zur Laufzeit mit einem eigenen JS-Error-Typ versehen. FuncInvoke selbst bleibt transportunabhängig und implementiert keinen JavaScript-Runtime- oder Netzwerkserver.
+- Ergänze eine nachvollziehbare JSON-Schema- bzw. Typbeschreibung des neuen Request-, Response- und Error-Vertrags, einschließlich eines TypeScript-Typbeispiels.
+
 ## Phase 11: Introspection
 
 Erweitere die Dependency Engine um geeignete Diagnosefunktionen.
@@ -773,6 +967,21 @@ Ergänze Tests für das zentrale Exception-System:
 - Fehler und nicht serialisierbare Fremdexceptions aus echten Worker-Prozessen, Worker-Ausfall und sichere Remote-Fehlerdarstellung.
 - Fehler aus BackgroundTasks und Hooks nach dem Dispatch ohne Veränderung einer bereits gesendeten Response.
 
+Ergänze Tests für den überarbeiteten Command- und JavaScript-Fehlervertrag:
+
+- Kanonische method/result_id/error_id/args-Requests und entsprechende Serialisierung unter beiden Pydantic-Versionen.
+- Legacy-Request-Migration und Ablehnung konkurrierender alter und neuer Feldnamen.
+- Strikte ID-Validierung und Argument-Validierung, einschließlich Schutz injizierter Parameter.
+- Erfolgs- und Fehlerantworten mit JavaScript-kompatiblen name/message/code/details-Feldern und JSON-/MessagePack-Roundtrips.
+- Sichere Fehlermeldungen, robuste Serialisierung und Fehlerzuordnung sämtlicher relevanter Exception-Kategorien.
+- Transportbeispiel mit korrekt zugeordneten result_id/error_id sowie Promise-Ablehnung durch eine tatsächliche JavaScript Error-Instanz; wenn eine JavaScript-Testumgebung verfügbar ist, teste instanceof Error und Promise.catch().
+- JS-/TS-Referenzadapter: konkrete native und benutzerdefinierte Error-Unterklassen, instanceof, toString, Error.cause, rekursive Ursachen und AggregateError.errors.
+- Sichere Error-Factory-Allowlist, unbekannte Fehlercodes, fehlerhafte Response-Daten, begrenzte Error-Rekursion und fehlende optionale Runtime-Funktionen.
+- TypeScript strict-Mode, Catch-Variablen vom Typ unknown, Type Guards und diskriminierte Response-Union.
+- Promise-Erfolg, Ablehnung, Timeout, Abbruch, Callback-Freigabe, doppelte oder verspätete Responses und keine eigenen unbehandelten Rejections.
+- Vergleiche JSON- und MessagePack-Error-Daten einschließlich freigegebener Causes und aggregierter Fehler. Prüfe, dass Stacktraces und vertrauliche Remote-Details nicht automatisch übertragen werden.
+- Prüfe, dass _utils.py von der Zeilenlimitprüfung korrekt ausgenommen ist, aber die übrigen Python-Dateien weiterhin maximal 300 physische Zeilen haben.
+
 Stelle sicher, dass Tests deterministisch sind und keine unbeabsichtigten Netzwerkzugriffe benötigen.
 
 Behebe Fehler in der Implementierung, statt Tests oder Sicherheitsanforderungen abzuschwächen.
@@ -791,7 +1000,7 @@ uv run pytest --cov=funcinvoke --cov-branch --cov-report=term-missing
 uv build
 ```
 
-Führe zusätzlich den neu implementierten automatisierten Check für das 300-Zeilen-Limit aus. Jede handgeschriebene Python-Datei muss den Check nach der Formatierung bestehen.
+Führe zusätzlich den neu implementierten automatisierten Check für das 300-Zeilen-Limit aus. Jede handgeschriebene Python-Datei außer src/funcinvoke/_utils.py muss den Check nach der Formatierung bestehen.
 
 Führe die Tests getrennt für native asyncio, AnyIO/asyncio, AnyIO/Trio, uvloop (wo unterstützt) und multiprocessing (spawn sowie unterstützte alternative Startmethoden) aus. Nutze eine sinnvolle CI-Matrix für die Kreuzkombinationen aus Python, Pydantic, Backend und Betriebssystem. Dokumentiere nicht verfügbare Kombinationen ausdrücklich, statt sie als bestanden auszugeben.
 
@@ -846,6 +1055,9 @@ Dokumentiere insbesondere:
 - Erweiterungspunkte und Beispiele für komplexe Mehrprozess- und Multi-Registry-Anwendungen
 - Automatisierter 300-Zeilen-Check und fachliche Modulstruktur
 - Zentrale Exception-Hierarchie, Fehlercodes, Python- und IPC-Fehlergrenzen, ExceptionGroup und erweiterbare Error-Mapper
+- Neuer Command-Vertrag (method, result_id, error_id, args), Legacy-Migration und JavaScript-/TypeScript-Promise-Fehlerbeispiele
+- Native JavaScript-Error-Semantik, Cause, AggregateError, Type Guards sowie Promise- und Callback-Lifecycle
+- Dokumentierte Ausnahme für _utils.py und englische Aufgabenbeschreibung jeder funktionalen Einheit
 
 Erstelle bei wesentlichen Architekturentscheidungen geeignete ADRs.
 
@@ -864,11 +1076,14 @@ Die Aufgabe ist erst abgeschlossen, wenn:
 9. FuncInvoke in echten, getrennten Pydantic-v1- und Pydantic-v2-Umgebungen funktioniert; unter v1 darf pydantic-core nicht vorausgesetzt werden.
 10. Die unterstützten Python-/Pydantic-Kombinationen und ihre Testergebnisse nachvollziehbar dokumentiert sind.
 11. Standard-Python-Type-Hints als gemeinsame Grundlage für statische Typisierung, Validierung, explizite DI und Command-Introspektion dienen, ohne dass FastAPI zur Abhängigkeit wird.
-12. Keine handgeschriebene Python-Datei länger als 300 physische Zeilen ist und ein automatisierter Check dies in CI sicherstellt.
+12. Keine handgeschriebene Python-Datei außer src/funcinvoke/_utils.py länger als 300 physische Zeilen ist und ein automatisierter Check dies in CI sicherstellt.
 13. Alle funktionalen Einheiten verständlich auf Englisch dokumentiert sind und die öffentliche API Doc-Metadaten über annotated_doc verwendet.
 14. Native asyncio-Ausführung, AnyIO-Backends, uvloop auf geeigneten Plattformen und explizite echte Multiprocessing-Ausführung mit korrektem Lifecycle unterstützt und getestet werden.
 15. Entwickler die Engine über dokumentierte, typisierte Erweiterungspunkte in komplexe nebenläufige und mehrprozessige Systeme integrieren können, ohne den Kern verändern zu müssen.
 16. Alle bibliothekseigenen Fehler einer gemeinsamen Exception-Hierarchie angehören und Fehlerübersetzung, Cancellation, Cleanup, Worker-Fehler sowie bestehende Fehlercodes und Import-Pfade getestet und dokumentiert sind.
+17. Der neue kanonische Command-Vertrag method/result_id/error_id/args in beiden Pydantic-Majors funktioniert und die Legacy-Migration dokumentiert ist.
+18. Command-Fehler als strukturierte, JSON-/MessagePack-kompatible JavaScript-Error-Daten übermittelt werden und ein Transportadapter nachweisbar daraus echte JS-Errors zur Promise-Ablehnung erzeugen kann.
+19. Der JS-/TS-Referenzadapter native und fachliche Error-Klassen, sichere Causes, AggregateError, Runtime-Type-Guards, unknown-Catch-Variablen und einen korrekten Promise-/Callback-Lifecycle unterstützt; die tatsächlich getesteten Runtimes sind dokumentiert.
 
 Arbeite iterativ und behebe gefundene Probleme eigenständig.
 
@@ -890,6 +1105,7 @@ Erstelle abschließend einen technischen Bericht über:
 - Ergebnis des 300-Zeilen-Checks und Übersicht über die aufgeteilten Module
 - Verfügbare Ausführungsstrategien, Erweiterungspunkte und Lifecycle-Garantien
 - Exception-Hierarchie, Kompatibilität bestehender Fehler-APIs und sichere Fehlerübersetzung
+- Neuer Command-Protokollvertrag, Migration, JavaScript-Error-Format und Promise-Integrationsbeispiel
 - Verbleibende Risiken und Einschränkungen
 - Mögliche weitere Optimierungen
 
